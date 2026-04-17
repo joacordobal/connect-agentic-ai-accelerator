@@ -2,7 +2,22 @@
 
 **Build AI-powered customer service agents with Amazon Connect, Bedrock AgentCore, and MCP**
 
-A replicable accelerator for deploying intelligent, voice-enabled AI agents on Amazon Connect. Based on the AWS workshop *"Building Intelligent Customer Service with Agentic AI on Amazon Connect"*, this project provides a complete, production-ready reference implementation using a banking use case (Nubity Bank) that you can adapt to any industry.
+---
+
+## Why This Repo Exists
+
+This project is a modified and extended version of the AWS workshop [**"Building Intelligent Customer Service with Agentic AI on Amazon Connect"**](https://catalog.us-east-1.prod.workshops.aws/workshops/f77f49a2-1eae-4223-a9da-7044d6da51f8/en-US).
+
+The original workshop is excellent — it's well-structured, covers a lot of ground, and teaches you the fundamentals of building agentic AI on Amazon Connect. However, I found that it doesn't leave much room for customization or adaptation to real-world use cases beyond the hotel booking scenario it demonstrates.
+
+So after a lot of study, late-night troubleshooting, and hands-on experimentation, I built this repo to:
+
+- **Share what I learned** — including every obstacle I hit and how I solved it (there were many)
+- **Make it replicable** — so you can deploy the same architecture in your own AWS account
+- **Make it adaptable** — so you can apply this solution to different industries (banking, insurance, telecom, retail, healthcare) without starting from scratch
+- **Document the gotchas** — the workshop doesn't cover things like prompt system variables, API Gateway target types, phone number resolution, or knowledge base authorization — all of which are critical to making it work
+
+The banking use case (Nubity Bank) is just the starting point. The architecture, patterns, and lessons learned apply to any industry where you want an AI agent handling customer calls autonomously.
 
 ---
 

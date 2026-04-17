@@ -32,6 +32,8 @@ aws s3 cp seed-data/exchange-rates.json s3://my-ai-agent-data-ACCOUNT_ID/seed-da
 aws s3 cp seed-data/loan-rates.json s3://my-ai-agent-data-ACCOUNT_ID/seed-data/
 ```
 
+---
+
 ## Step 2: Deploy the CloudFormation Stack
 
 ```bash
@@ -44,6 +46,8 @@ aws cloudformation deploy \
 ```
 
 Wait for the stack to complete (~3-5 minutes). The custom resource Lambda will automatically seed all DynamoDB tables.
+
+---
 
 ## Step 3: Get Stack Outputs
 
@@ -67,6 +71,8 @@ aws apigateway get-api-key --api-key API_KEY_ID --include-value --query 'value' 
 
 Save this key value securely — you'll need it for AgentCore.
 
+---
+
 ## Step 4: Upload Knowledge Base Documents to S3
 
 Upload the FAQ documents that the AI agent will use to answer general questions.
@@ -75,199 +81,404 @@ Upload the FAQ documents that the AI agent will use to answer general questions.
 aws s3 cp knowledge-base/ s3://my-ai-agent-data-ACCOUNT_ID/knowledge-base/ --recursive
 ```
 
+---
+
 ## Step 5: Create API Key in AgentCore Identity
 
-![Agent Runtime Detail](images/agentDetail.png)
-*The AgentCore layer: this is where you'll configure the AI Agent, MCP Server, and Gateway in the next steps.*
+![Create API Key](images/createApiKey.png)
+*Create an API key credential in AgentCore Identity. This key will be used by the gateway to authenticate with your API Gateway.*
 
-1. Open the **Amazon Bedrock** console → **AgentCore** → **Identity**
-2. Click **Create credential**
-3. Name: `my-ai-agent-api-key`
-4. Type: **API Key**
-5. Paste the API key value from Step 3
-6. For the credential parameter name (header), enter: `X-API-Key`
-7. Save the credential ARN
+1. Open the **AWS Console** → search for **Amazon Bedrock** → in the left navigation, find **AgentCore**
+2. Click **Identity** in the left sidebar
+3. Click **Add API key**
+4. Configure:
+
+| Field | Value |
+|-------|-------|
+| Name | `my-ai-agent-api-key` |
+| Value | Paste the API key value from Step 3 |
+
+5. Click **Create**
+
+---
 
 ## Step 6: Create AgentCore Gateway
 
+![AgentCore Gateway Configuration](images/agentCoreConfig.png)
+*The AgentCore Gateway creation form. You configure inbound auth, target, and outbound auth all in one step before clicking Create.*
+
 1. Go to **AgentCore** → **Gateways**
 2. Click **Create gateway**
-3. Name: `my-ai-agent-gateway`
-4. **Inbound authentication:** JWT
-5. **OIDC discovery URL:** `https://YOUR_CONNECT_INSTANCE.my.connect.aws/.well-known/openid-configuration`
-   - Replace `YOUR_CONNECT_INSTANCE` with your Connect instance alias
-6. **Allowed audiences:** Leave empty for now (you'll update this after getting the Gateway ID)
-7. Create the gateway and note the **Gateway ID**
+3. **Basic Configuration:**
 
-## Step 7: Add API Gateway Target (IMPORTANT)
+| Field | Value |
+|-------|-------|
+| Name | `my-ai-agent-gateway` |
+| Description | `MCP server for AI agent backend API` |
 
-![Backend API Detail](images/backendDetail.png)
-*The backend layer: API Gateway with embedded OpenAPI spec routes requests to Lambda functions. Use the API Gateway target type in AgentCore.*
+4. **Inbound Authentication:**
+   - Select **Use JWT**
+   - Select **Use existing identity provider configurations**
+   - **Discovery URL:** `https://YOUR_CONNECT_INSTANCE.my.connect.aws/.well-known/openid-configuration`
+     - Replace `YOUR_CONNECT_INSTANCE` with your Connect instance alias
+   - **Allowed audiences:** Enter `placeholder` (you'll update this with the Gateway ID after creation)
+   - **Uncheck** "Allowed clients"
+   - Select **Create new service role**
 
-> **CRITICAL:** The CloudFormation template embeds the OpenAPI spec directly into API Gateway using the `Body:` property with `x-amazon-apigateway-integration` extensions. This means the Lambda integrations are already wired into the deployed API Gateway. You MUST use the **API Gateway target type** in AgentCore — NOT the "OpenAPI schema from S3" option.
+5. **Target Configuration (configure this BEFORE clicking Create):**
+
+> ⚠️ **IMPORTANT:** The AWS console requires you to configure the target as part of the gateway creation — you cannot create the gateway without a target. Configure the target now following Step 7 below, then click **Create gateway** once everything is filled in.
+
+---
+
+## Step 7: Add API Gateway Target
+
+> 🚨 **CRITICAL — READ THIS CAREFULLY**
 >
-> **Why this matters:** If you upload a separate OpenAPI file to S3 and use it as the target, AgentCore will try to create its own API routes without the Lambda integrations. This causes persistent "Unauthorized" errors because the requests never reach your Lambda functions. The API Gateway target type tells AgentCore to discover endpoints from the already-deployed API Gateway, which has everything correctly wired.
+> Our CloudFormation template embeds the OpenAPI spec directly into API Gateway using the `Body:` property with `x-amazon-apigateway-integration` extensions. This means the Lambda integrations are already wired into the deployed API Gateway itself.
+>
+> You **MUST** select **API Gateway** as the target type — **NOT** "REST API" with an OpenAPI schema from S3.
+>
+> **What happens if you use the wrong target type:**
+> We spent days debugging "Unauthorized" errors because we initially used the "REST API" / "OpenAPI schema from S3" approach (which is what the original workshop uses). With our CloudFormation-deployed API, this approach fails because AgentCore creates its own routing that doesn't have the Lambda integrations. The requests never reach your Lambda functions.
+>
+> **What works:** The "API Gateway" target type tells AgentCore to discover endpoints directly from the already-deployed API Gateway, which has everything correctly wired via CloudFormation.
 
-1. In your AgentCore Gateway, click **Add target**
-2. Select **API Gateway** as the target type
-3. Select your REST API from the dropdown (the one created by CloudFormation)
-4. Select the `prod` stage
-5. For authentication, select the API key credential you created in Step 5
-6. Save the target
+In the Target section of the gateway creation form:
+
+1. Select **API Gateway** as the target type
+2. **API:** Select your REST API from the dropdown (the one created by CloudFormation, named "Nubity Bank API" or similar)
+3. **Stage:** Select `prod`
+4. All 6 API operations should appear with their Operation IDs (`getAccountBalance`, `getRecentTransactions`, etc.) — select all of them
+5. **Outbound Auth:** Select **API key**
+6. **API Key provider:** Select the API key you created in Step 5 (`my-ai-agent-api-key`)
+7. **Do NOT** expand "Additional configurations" — the OpenAPI `securitySchemes` handles the header name automatically
+
+8. Now click **Create gateway**
+
+![API Gateway Target](images/backendDetail.png)
+*After creation, your target should show status "Ready" with target type "API Gateway" and your API ID and stage listed.*
+
+---
 
 ## Step 8: Update Allowed Audiences
 
-Now that you have the Gateway ID:
+Now that the gateway is created, you need to replace the `placeholder` audience with the actual Gateway ID:
 
-1. Go back to your AgentCore Gateway settings
-2. Edit the **Allowed audiences** field
-3. Add the Gateway ID as an allowed audience
-4. Save
+1. Go to your AgentCore Gateway details page
+2. **Copy the Gateway ID** from the top of the page
+3. Click **Edit** on the Inbound Identity section
+4. Replace `placeholder` in the **Allowed audiences** field with the **Gateway ID**
+5. Click **Save**
+
+> **Why this step?** The Gateway ID is used as the JWT audience claim. This ensures only your Connect instance can invoke this specific MCP server.
+
+---
 
 ## Step 9: Associate MCP Server with Connect Instance
 
-1. Open the **Amazon Connect** console (not the admin website)
+![Add Integration Path](images/addIntegrationPath.png)
+*Navigate to the Third-party applications section in the Amazon Connect console to associate your MCP server.*
+
+1. Open the **Amazon Connect Console** in the AWS Console (search for "Amazon Connect")
 2. Select your Connect instance
-3. Go to **Agentic AI**
-4. Click **Associate MCP server**
-5. Select the AgentCore Gateway you created
-6. Save
+3. Click **Integrations** in the left sidebar
+4. Click **Add application**
+5. Configure:
 
-## Step 10: Create AI Agent
+| Field | Value |
+|-------|-------|
+| Display name | `my-ai-agent-mcp` |
+| Description | `MCP server for AI agent backend` |
+| Integration type | **MCP server** |
 
-1. Open the **Connect admin website** (https://YOUR_INSTANCE.my.connect.aws)
-2. Go to **Agentic AI** → **AI Agents**
-3. Click **Create agent**
-4. Select the **SelfServiceOrchestrator** template
-5. Name: `my-ai-agent`
-6. Select a foundation model (Claude 3.5 Sonnet or Amazon Nova recommended)
-7. Create the agent
+6. In the **Instance association** section, select your Amazon Connect instance
+7. Click **Add application**
 
-## Step 11: Add MCP Tools to Agent
+After adding, you should see your MCP server listed with status **Active**.
 
-1. In your AI Agent configuration, go to **Tools**
-2. Click **Add tool** and add all 6 banking tools from the MCP server:
-   - `getAccountBalance`
-   - `getRecentTransactions`
-   - `getCardStatus`
-   - `blockCard`
-   - `simulateLoan`
-   - `getExchangeRate`
-3. Each tool should appear with its description from the OpenAPI spec
+---
 
-## Step 12: Add Retrieve Tool for Knowledge Base
+## Step 10: Create Security Profile for AI Agent
+
+Before creating the AI agent, you need a security profile that grants it access to the tools.
+
+1. In the **Connect admin website** (https://YOUR_INSTANCE.my.connect.aws), go to **Users** → **Security profiles**
+2. Click **Add new security profile**
+3. Configure:
+
+| Field | Value |
+|-------|-------|
+| Name | `AI-Agent-Profile` |
+| Description | `Security profile for AI agents with tool access` |
+
+4. Under **Agent Applications**, check:
+   - ✅ **Connect assistant** — View
+   - ✅ **CCP Access**
+
+5. Under **Tools**, check all 6 MCP tools:
+   - ✅ `getAccountBalance`
+   - ✅ `getRecentTransactions`
+   - ✅ `getCardStatus`
+   - ✅ `blockCard`
+   - ✅ `simulateLoan`
+   - ✅ `getExchangeRate`
+
+6. Click **Save**
+
+> **Note:** The tool names will appear with the MCP server namespace prefix. Check all of them.
+
+---
+
+## Step 11: Create AI Agent
+
+1. In the Connect admin website, go to **AI Agent designer** → **AI Agents**
+2. Click **Create AI agent**
+3. Configure:
+
+| Field | Value |
+|-------|-------|
+| Name | `my-ai-agent` |
+| Type | Orchestration |
+| Copy from | **SelfServiceOrchestrator** |
+| Description | `AI agent for customer self-service` |
+
+4. Click **Create**
+5. Set **Locale** to **English (US)**
+6. Add **Spanish (US)** as an additional language (optional but recommended)
+7. Select the **AI-Agent-Profile** security profile you created in Step 10
+8. Click **Save**
+
+---
+
+## Step 12: Add MCP Tools to Agent
+
+![Adding Tools](images/aiToolAdding.png)
+*Add tools from your MCP server namespace. Each tool should show "Sufficient" permissions.*
+
+1. In your AI Agent configuration, go to the **Tools** section
+2. Click **Add tool**
+3. Select the namespace that matches your MCP server (it will look like `gateway_my-ai-agent-gateway-XXXXX`)
+4. Add all 6 banking tools:
+
+| Tool | User Confirmation |
+|------|------------------|
+| `getAccountBalance` | OFF |
+| `getRecentTransactions` | OFF |
+| `getCardStatus` | OFF |
+| `blockCard` | **ON** ✅ |
+| `simulateLoan` | OFF |
+| `getExchangeRate` | OFF |
+
+> **Why User Confirmation for blockCard?** The agent will ask the customer to confirm before blocking a card. This prevents accidental card blocks.
+
+5. Click **Save**
+
+---
+
+## Step 13: Add Retrieve Tool for Knowledge Base
 
 1. In the AI Agent tools section, click **Add tool**
-2. Select the **Retrieve** tool (built-in)
-3. Configure it to point to your knowledge base:
-   - Create a knowledge base integration in Connect if you haven't already
-   - Point it to the S3 bucket/prefix where you uploaded the FAQ documents
-4. Name the tool `RetrieveBankInfo` (or match whatever name you use in the prompt)
+2. Configure:
+
+| Field | Value |
+|-------|-------|
+| Namespace | **Amazon Connect** |
+| Tool | **Retrieve** |
+| Assistant association | Select your knowledge base association |
+| Tool name | `Retrieve` |
+
+3. Add **Instructions** for the tool:
+
+```
+Search the knowledge base to find relevant information about bank products, policies, fees, and services. When using this tool, ONLY provide the retrievalQuery parameter with your search text. Do NOT provide assistantId, retrievalConfiguration, or any other parameters. The system handles those automatically.
+```
+
+4. Add examples (see the [connect-flows README](../connect-flows/README.md) for example formats)
+5. Click **Save**
 
 > **Note:** After uploading documents to S3, the knowledge base needs 5-10 minutes to index them. If queries return empty results, wait and try again. See [Troubleshooting](troubleshooting.md#9-knowledge-base-sync-timing) for details.
 
-## Step 13: Create and Configure the Orchestration Prompt
+---
 
-1. In the AI Agent, go to **Prompts**
-2. Click **Create prompt**
-3. Copy the contents of `prompt/orchestration-prompt.yaml` from this repository
-4. Paste it into the prompt editor
+## Step 14: Create and Configure the Orchestration Prompt
 
-> **CRITICAL:** The prompt MUST include the `<system_variables>` section with `{{$.assistantId}}`. Without it, the Retrieve tool will fail with "Unauthorized" errors. See [Architecture](architecture.md#the-system_variables-section--why-its-critical) for details.
+1. In the AI Agent designer, go to **Prompts**
+2. Click **Add prompt** → **Create new AI Prompt**
+3. Configure:
 
-The prompt uses YAML format with `system: |` block scalar and a `messages:` section:
+| Field | Value |
+|-------|-------|
+| Name | `my-ai-agent-prompt` |
+| Type | Orchestration |
+
+4. Copy the contents of `prompt/orchestration-prompt.yaml` from this repository
+5. Paste it into the prompt editor
+6. Select the model:
+
+| Field | Value |
+|-------|-------|
+| Model | `us.anthropic.claude-haiku-4-5-20251001-v1:0` |
+| Inference profile | Cross Region |
+
+7. Click **Publish**
+8. Go back to **AI agents** → select your agent → in the **Prompts** section, select the prompt you just created
+9. Click **Save**
+10. Set your agent as the **Default AI Agent** for self-service
+
+> 🚨 **CRITICAL:** The prompt MUST include the `<system_variables>` section with `{{$.assistantId}}`. Without it, the Retrieve tool will fail with "Unauthorized" errors because the LLM invents fake assistant IDs. See [Architecture](architecture.md#the-system_variables-section--why-its-critical) for details.
 
 ```yaml
-system: |
-  Your prompt content here...
-
-  <system_variables>
-  Current conversation details:
-  - contactId: {{$.contactId}}
-  - instanceId: {{$.instanceId}}
-  - sessionId: {{$.sessionId}}
-  - assistantId: {{$.assistantId}}
-  - dateTime: {{$.dateTime}}
-  </system_variables>
-
-messages:
-  - "{{$.conversationHistory}}"
+<system_variables>
+Current conversation details:
+- contactId: {{$.contactId}}
+- instanceId: {{$.instanceId}}
+- sessionId: {{$.sessionId}}
+- assistantId: {{$.assistantId}}
+- dateTime: {{$.dateTime}}
+</system_variables>
 ```
 
 Each variable can only appear once in the prompt. Connect will reject prompts with duplicate variables.
 
-## Step 14: Create Lex Bot
+---
 
-1. Go to **Amazon Lex** console
+## Step 15: Create Lex Bot
+
+![Amazon Lex Screen](images/amazonLexScreen.png)
+*The Amazon Lex console where you create the bot that bridges Connect voice to the AI Agent.*
+
+1. Go to the **Amazon Lex** console
 2. Click **Create bot**
 3. Select **Create a blank bot**
-4. Name: `my-ai-agent-lex-bot`
-5. IAM role: Create a new role
-6. Language: English (US) — add Spanish (US) if needed
-7. Create the bot
-8. Add a simple intent (e.g., `FallbackIntent`) — the Lex bot acts as a speech-to-text bridge; the AI Agent handles all logic
-9. Build the bot
-10. Create an alias (e.g., `prod`)
-11. In the alias, associate the AI Agent under **Generative AI**
+4. Configure:
 
-## Step 15: Import and Configure Contact Flows
+| Field | Value |
+|-------|-------|
+| Bot name | `my-ai-agent-lex-bot` |
+| IAM role | Create a new role |
+| COPPA | No |
+
+5. Add languages:
+   - **English (US)** — primary language
+   - **Spanish (US)** — optional but recommended (the AI agent handles language detection well even with English-only Lex)
+
+6. Click **Create**
+7. In the bot editor, add the **Amazon Connect AI agent in Connect** intent
+   - This is a built-in intent that bridges Lex to the Connect AI Agent
+   - You do NOT need to create custom intents or a FallbackIntent
+8. Click **Build** to compile the bot
+9. The `TestBotAlias` is created automatically — you'll use this alias in the Contact Flow
+
+> **Note:** You do NOT need to create a separate alias. The `TestBotAlias` works for both testing and production with Connect.
+
+---
+
+## Step 16: Import and Configure Contact Flows
 
 See [connect-flows/README.md](../connect-flows/README.md) for detailed instructions on the three flows:
 
-1. **Basic Settings Module** — Language, voice, and logging defaults
-2. **Customer Profile Lookup Module** — Resolves caller identity and passes phone number to session
-3. **Main Flow (Gen AI Bot)** — Connects to Lex Bot and handles the conversation
+1. **Basic Settings Module** — Enables logging, creates AI session, starts recording
+   - Configure the **Connect Assistant session** block with your Assistant ARN
+   - Select your AI Agent in the agent selection
 
-Each flow needs specific ARNs configured (Lambda function, Lex Bot, AI Agent).
+2. **Customer Profile Lookup Module** — Identifies caller by phone number
+   - Configure the **UpdateSessionData Lambda** function
+   - **CRITICAL:** Add the phone number as a parameter to the Lambda invocation
 
-## Step 16: Deploy UpdateSessionData Lambda
+3. **Main Flow (Gen AI Bot)** — Connects to Lex Bot
+   - Configure the **Get customer input** block with your Lex Bot and `TestBotAlias`
+
+Each flow needs specific ARNs configured. Publish each module/flow after configuring.
+
+---
+
+## Step 17: Deploy UpdateSessionData Lambda
 
 The Customer Profile Lookup flow invokes a Lambda to pass session data to the AI agent. This Lambda must include the customer's phone number.
 
-1. The Lambda is typically created as part of the Connect setup
-2. Ensure it extracts the phone number from the Connect event and passes it as a session attribute
-3. In the Customer Profile Lookup flow module, add the phone number as a parameter to the UpdateSessionData invocation
+1. Deploy the UpdateSessionData CloudFormation template (provided in the original workshop)
+2. Ensure the Lambda extracts the phone number from the Connect event and passes it as a session attribute
+3. In the Customer Profile Lookup flow module, add the phone number as a parameter to the Lambda invocation:
+   - Key: `phone`
+   - Value: Set dynamically from the customer's phone number
 
-> **Why:** Without the phone number in the session, the AI agent has no way to identify the customer. The prompt reads `{{$.Custom.phone}}` which must be populated by this Lambda.
+> **Why:** Without the phone number in the session, the AI agent has no way to identify the customer. The prompt reads `{{$.Custom.phone}}` which must be populated by this Lambda. See [Troubleshooting](troubleshooting.md#6-phone-number-not-in-ai-session) for details.
 
-## Step 17: Configure Customer Profiles
+---
 
-1. In the Connect admin website, go to **Customer Profiles**
-2. Enable Customer Profiles for your instance
-3. Create profiles for your test customers (at minimum, create one with a phone number you can call from)
-4. The profile should include:
-   - Phone number (matching the seed data format, e.g., `+5491155001234`)
-   - First name, last name, email (these populate the prompt's `customer_info` section)
+## Step 18: Configure Customer Profiles
 
-## Step 18: Claim a Phone Number
+1. In the **Amazon Connect console** (AWS Console), select your instance
+2. Click **Customer profiles** in the left sidebar
+3. Enable Customer Profiles if not already enabled
+4. Create profiles for your test customers (at minimum, create one with a phone number you can call from)
+5. The profile should include:
+   - **Phone number** (matching the seed data format, e.g., `+5491155001234`)
+   - **First name**, **Last name**, **Email** (these populate the prompt's `customer_info` section)
 
-1. In Connect admin, go to **Channels** → **Phone numbers**
-2. Claim a new phone number (or use an existing one)
-3. Associate it with the **Main Flow** contact flow
-4. Note the phone number — this is what you'll call to test
+---
 
-## Step 19: Set Up CloudWatch Monitoring
+## Step 19: Claim a Phone Number
 
-1. In the Connect admin website, go to **Agentic AI** → **AI Agents**
-2. Select your agent → **Monitoring**
-3. Enable CloudWatch logging
-4. Set log level to **INFO** (or **DEBUG** for troubleshooting)
-5. Create a CloudWatch dashboard with:
-   - AI Agent invocation count
-   - Tool execution success/failure rates
-   - Average response latency
-   - Error logs filtered by `MCP tool execution failed`
+1. In the Connect admin website, go to **Channels** → **Phone numbers**
+2. Click **Claim a number**
+3. Select **Toll free** or **DID** (Direct Inward Dial)
+4. Choose any available number
+5. In the **Contact flow** dropdown, select your **Main Flow**
+6. Click **Save**
 
-## Step 20: Test
+Save this phone number — this is what you'll call to test.
 
-1. Call the phone number you claimed in Step 18
+---
+
+## Step 20: Set Up CloudWatch Monitoring
+
+Enable AI Agent logging to see exactly what the agent is thinking and doing:
+
+1. Get your Assistant ARN from the Connect console
+2. Use the CloudWatch API to set up delivery:
+
+```bash
+# Create delivery source
+aws logs put-delivery-source \
+  --name my-ai-agent-source \
+  --resource-arn "arn:aws:wisdom:us-east-1:ACCOUNT_ID:assistant/ASSISTANT_ID" \
+  --log-type EVENT_LOGS \
+  --region us-east-1
+
+# Create delivery destination
+aws logs put-delivery-destination \
+  --name my-ai-agent-destination \
+  --delivery-destination-configuration '{"destinationResourceArn":"arn:aws:logs:us-east-1:ACCOUNT_ID:log-group:/aws/connect/ai-agent-logs:*"}' \
+  --output-format json \
+  --region us-east-1
+
+# Link source to destination
+aws logs create-delivery \
+  --delivery-source-name my-ai-agent-source \
+  --delivery-destination-arn "arn:aws:logs:us-east-1:ACCOUNT_ID:delivery-destination:my-ai-agent-destination" \
+  --region us-east-1
+```
+
+This gives you visibility into every LLM invocation, tool call, and response.
+
+---
+
+## Step 21: Test
+
+1. Call the phone number you claimed in Step 19
 2. You should hear a greeting from the AI agent
 3. Test these scenarios:
-   - "What's my balance?" — Tests getAccountBalance + phone resolution
-   - "Show me my recent transactions" — Tests getRecentTransactions
-   - "What are your branch hours?" — Tests knowledge base Retrieve tool
-   - "I lost my card" — Tests getCardStatus + blockCard with confirmation
-   - "How much would a ten thousand dollar loan cost for 3 years?" — Tests simulateLoan
-   - "What's the dollar to peso rate?" — Tests getExchangeRate
 
-If something doesn't work, check [Troubleshooting](troubleshooting.md) — we've documented every issue we encountered.
+| Test | What it validates |
+|------|-------------------|
+| "What's my balance?" | `getAccountBalance` + phone number resolution |
+| "Show me my recent transactions" | `getRecentTransactions` |
+| "What are your branch hours?" | Knowledge base Retrieve tool |
+| "I lost my card" | `getCardStatus` + `blockCard` with confirmation |
+| "How much would a ten thousand dollar loan cost for 3 years?" | `simulateLoan` |
+| "What's the dollar to peso rate?" | `getExchangeRate` |
+| "Hola, quiero saber mi saldo" | Bilingual support (Spanish) |
+
+If something doesn't work, check [Troubleshooting](troubleshooting.md) — we've documented every issue we encountered during development.
