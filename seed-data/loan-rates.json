@@ -1,0 +1,7 @@
+[
+  {"termMonths": 12, "annualRate": 8.5, "currency": "USD"},
+  {"termMonths": 24, "annualRate": 9.2, "currency": "USD"},
+  {"termMonths": 36, "annualRate": 10.0, "currency": "USD"},
+  {"termMonths": 48, "annualRate": 10.8, "currency": "USD"},
+  {"termMonths": 60, "annualRate": 11.5, "currency": "USD"}
+]

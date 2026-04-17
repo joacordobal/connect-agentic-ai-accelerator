@@ -1,0 +1,260 @@
+specification {
+  element actor
+  element platform
+  element service
+  element component
+  element function
+  element database
+  element storage
+}
+
+model {
+
+  customer = actor 'Customer' {
+    description 'Calls the bank phone number to interact with the AI agent'
+    style {
+      shape person
+      color green
+    }
+  }
+
+  humanAgent = actor 'Human Agent' {
+    description 'Receives escalated calls with full conversation context'
+    style {
+      shape person
+      color red
+    }
+  }
+
+  connect = platform 'Amazon Connect' {
+    description 'Cloud contact center platform that orchestrates the customer journey'
+
+    basicSettings = component 'Basic Settings Module' {
+      description 'Enables logging, creates AI session, starts call recording'
+    }
+
+    profileLookup = component 'Customer Profile Lookup' {
+      description 'Identifies caller by phone number, passes customer data to AI session'
+    }
+
+    mainFlow = component 'Main Flow' {
+      description 'Connects to Lex Bot, handles conversation, escalation, and completion'
+    }
+
+    customerProfiles = component 'Customer Profiles' {
+      description 'Stores customer data (name, email, phone). Looked up by phone number on each call'
+      style {
+        shape storage
+        color amber
+      }
+    }
+
+    lexBot = component 'Amazon Lex Bot' {
+      description 'Speech-to-text bridge between Connect voice channel and the AI Agent'
+    }
+
+    basicSettings -> profileLookup 'next'
+    profileLookup -> mainFlow 'next'
+    profileLookup -> customerProfiles 'lookup by phone'
+    mainFlow -> lexBot 'voice/text'
+  }
+
+  updateSessionLambda = function 'UpdateSessionData Lambda' {
+    description 'Writes customer data (firstName, lastName, phone, email) into the AI Assistant session'
+    style {
+      color amber
+    }
+  }
+
+  agentRuntime = platform 'Bedrock AgentCore' {
+    description 'AI agent orchestration layer powered by Claude Haiku 4.5'
+
+    aiAgent = component 'AI Agent (Joaquin)' {
+      description 'Orchestrates conversation using prompt, tools, and knowledge base. Powered by Claude Haiku 4.5'
+      style {
+        color indigo
+      }
+    }
+
+    prompt = component 'Orchestration Prompt' {
+      description 'YAML prompt with personality, formatting, examples, customer_info, and CRITICAL system_variables section'
+      style {
+        shape queue
+        color slate
+      }
+    }
+
+    mcpGateway = component 'AgentCore Gateway (MCP)' {
+      description 'Translates MCP tool calls to REST API requests. JWT inbound auth from Connect, API Key outbound to API Gateway'
+      style {
+        color sky
+      }
+    }
+
+    knowledgeBase = component 'Knowledge Base (S3)' {
+      description '15 FAQ documents indexed for semantic search. Covers fees, cards, loans, branches, security, etc.'
+      style {
+        shape storage
+        color green
+      }
+    }
+
+    aiAgent -> prompt 'reads context'
+    aiAgent -> mcpGateway 'MCP tool calls'
+    aiAgent -> knowledgeBase 'Retrieve tool (uses assistantId)'
+  }
+
+  elevenlabs = service 'ElevenLabs TTS' {
+    description 'Custom voice engine for natural-sounding agent responses'
+    style {
+      color indigo
+    }
+  }
+
+  backend = platform 'Backend API' {
+    description 'REST API with embedded OpenAPI spec deployed via CloudFormation'
+
+    apiGateway = component 'API Gateway' {
+      description 'REST API with X-API-Key auth. OpenAPI spec embedded via CloudFormation Body property'
+      style {
+        color sky
+      }
+    }
+
+    getBalance = function 'getAccountBalance' {
+      description 'Returns checking/savings balances. Resolves phone → customer ID via phone-index GSI'
+    }
+    getTransactions = function 'getRecentTransactions' {
+      description 'Returns last N transactions with date/merchant/amount filtering'
+    }
+    getCardStatus = function 'getCardStatus' {
+      description 'Returns all cards with status (active/blocked/expired)'
+    }
+    blockCard = function 'blockCard' {
+      description 'Blocks a card. Requires user confirmation before execution'
+    }
+    simulateLoan = function 'simulateLoan' {
+      description 'Calculates monthly payments. No customer ID needed'
+    }
+    getExchangeRate = function 'getExchangeRate' {
+      description 'Returns currency exchange rates. No customer ID needed'
+    }
+
+    apiGateway -> getBalance '/accounts/balance'
+    apiGateway -> getTransactions '/transactions/recent'
+    apiGateway -> getCardStatus '/cards/status'
+    apiGateway -> blockCard '/cards/block'
+    apiGateway -> simulateLoan '/loans/simulate'
+    apiGateway -> getExchangeRate '/exchange/rates'
+  }
+
+  dataLayer = platform 'DynamoDB' {
+    description '6 tables with PAY_PER_REQUEST billing'
+    style {
+      color amber
+    }
+
+    customersTable = database 'Customers' {
+      description 'Customer records with phone-index GSI for phone number resolution'
+    }
+    accountsTable = database 'Accounts' {
+      description 'Checking and savings accounts with customerId-index GSI'
+    }
+    transactionsTable = database 'Transactions' {
+      description 'Transaction history with customerId-date-index GSI'
+    }
+    cardsTable = database 'Cards' {
+      description 'Debit and credit cards with customerId-index GSI'
+    }
+    exchangeRatesTable = database 'Exchange Rates' {
+      description 'Currency pair rates (USD-ARS, USD-EUR, etc.)'
+    }
+    loanRatesTable = database 'Loan Rates' {
+      description 'Interest rates by term (12, 24, 36, 48, 60 months)'
+    }
+  }
+
+  monitoring = service 'CloudWatch' {
+    description 'AI Agent interaction logs, Lambda logs, Contact Flow logs'
+    style {
+      color slate
+    }
+  }
+
+  // === RELATIONSHIPS ===
+
+  customer -> connect 'voice call'
+  connect.mainFlow -> elevenlabs 'custom voice'
+  connect.lexBot -> agentRuntime.aiAgent 'speech/text'
+  connect.profileLookup -> updateSessionLambda 'invokes with customer data + phone'
+  updateSessionLambda -> agentRuntime.aiAgent 'writes session: firstName, lastName, phone, email'
+
+  agentRuntime.mcpGateway -> backend.apiGateway 'REST + API Key'
+
+  backend.getBalance -> dataLayer.customersTable 'resolve phone'
+  backend.getBalance -> dataLayer.accountsTable 'query accounts'
+  backend.getTransactions -> dataLayer.customersTable 'resolve phone'
+  backend.getTransactions -> dataLayer.transactionsTable 'query transactions'
+  backend.getCardStatus -> dataLayer.customersTable 'resolve phone'
+  backend.getCardStatus -> dataLayer.cardsTable 'query cards'
+  backend.blockCard -> dataLayer.customersTable 'resolve phone'
+  backend.blockCard -> dataLayer.cardsTable 'update status'
+  backend.simulateLoan -> dataLayer.loanRatesTable 'get rates'
+  backend.getExchangeRate -> dataLayer.exchangeRatesTable 'get rates'
+
+  agentRuntime.aiAgent -> humanAgent 'Escalate tool (intent, sentiment, summary)'
+
+  connect -> monitoring 'flow logs'
+  agentRuntime -> monitoring 'AI agent logs'
+  backend -> monitoring 'Lambda logs'
+}
+
+views {
+
+  view index {
+    title 'Amazon Connect Agentic AI - Landscape'
+    include *
+  }
+
+  view connectDetail of connect {
+    title 'Amazon Connect - Contact Flow Pipeline'
+    include *
+
+    style elevenlabs {
+      color indigo
+    }
+  }
+
+  view agentDetail of agentRuntime {
+    title 'AI Agent Runtime - Tools and Knowledge'
+    include *
+  }
+
+  view backendDetail of backend {
+    title 'Backend API - Lambda Functions'
+    include *
+  }
+
+  view dataDetail of dataLayer {
+    title 'DynamoDB - Data Layer'
+    include *
+  }
+
+  view callFlow {
+    title 'End-to-End Call Flow'
+    include
+      customer,
+      connect,
+      agentRuntime,
+      backend,
+      dataLayer,
+      humanAgent
+
+    style customer {
+      color green
+    }
+    style humanAgent {
+      color red
+    }
+  }
+}

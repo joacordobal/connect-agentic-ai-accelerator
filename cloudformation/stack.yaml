@@ -1,0 +1,1006 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Nubity Bank - Financial Self-Service AI Agent Backend'
+
+Parameters:
+  SeedDataS3Bucket:
+    Type: String
+    Description: S3 bucket containing seed data files
+  SeedDataS3Prefix:
+    Type: String
+    Default: seed-data
+    Description: S3 prefix for seed data files
+
+Resources:
+  # ============================================
+  # DynamoDB Tables
+  # ============================================
+  CustomersTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: customerId
+          AttributeType: S
+        - AttributeName: phone
+          AttributeType: S
+      KeySchema:
+        - AttributeName: customerId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: phone-index
+          KeySchema:
+            - AttributeName: phone
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  AccountsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: accountId
+          AttributeType: S
+        - AttributeName: customerId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: accountId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: customerId-index
+          KeySchema:
+            - AttributeName: customerId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  TransactionsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: transactionId
+          AttributeType: S
+        - AttributeName: customerId
+          AttributeType: S
+        - AttributeName: date
+          AttributeType: S
+      KeySchema:
+        - AttributeName: transactionId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: customerId-date-index
+          KeySchema:
+            - AttributeName: customerId
+              KeyType: HASH
+            - AttributeName: date
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+
+  CardsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: cardId
+          AttributeType: S
+        - AttributeName: customerId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: cardId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: customerId-index
+          KeySchema:
+            - AttributeName: customerId
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  ExchangeRatesTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: currencyPair
+          AttributeType: S
+      KeySchema:
+        - AttributeName: currencyPair
+          KeyType: HASH
+
+  LoanRatesTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: termMonths
+          AttributeType: N
+      KeySchema:
+        - AttributeName: termMonths
+          KeyType: HASH
+
+  # ============================================
+  # IAM Role for Lambda
+  # ============================================
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: DynamoDBAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:Query
+                  - dynamodb:Scan
+                Resource:
+                  - !GetAtt CustomersTable.Arn
+                  - !Sub "${CustomersTable.Arn}/index/*"
+                  - !GetAtt AccountsTable.Arn
+                  - !Sub "${AccountsTable.Arn}/index/*"
+                  - !GetAtt TransactionsTable.Arn
+                  - !Sub "${TransactionsTable.Arn}/index/*"
+                  - !GetAtt CardsTable.Arn
+                  - !Sub "${CardsTable.Arn}/index/*"
+                  - !GetAtt ExchangeRatesTable.Arn
+                  - !GetAtt LoanRatesTable.Arn
+
+  SeedLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: SeedDataAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                  - dynamodb:BatchWriteItem
+                Resource:
+                  - !GetAtt CustomersTable.Arn
+                  - !GetAtt AccountsTable.Arn
+                  - !GetAtt TransactionsTable.Arn
+                  - !GetAtt CardsTable.Arn
+                  - !GetAtt ExchangeRatesTable.Arn
+                  - !GetAtt LoanRatesTable.Arn
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                Resource:
+                  - !Sub "arn:aws:s3:::${SeedDataS3Bucket}/${SeedDataS3Prefix}/*"
+
+  # ============================================
+  # Lambda Functions
+  # ============================================
+  GetAccountBalanceFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-getAccountBalance'
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Timeout: 10
+      Environment:
+        Variables:
+          ACCOUNTS_TABLE: !Ref AccountsTable
+          CUSTOMERS_TABLE: !Ref CustomersTable
+      Code:
+        ZipFile: |
+          import json, os, boto3
+          from decimal import Decimal
+          dynamodb = boto3.resource('dynamodb')
+          table = dynamodb.Table(os.environ['ACCOUNTS_TABLE'])
+          cust_table = dynamodb.Table(os.environ['CUSTOMERS_TABLE'])
+          class D(json.JSONEncoder):
+              def default(self, o):
+                  if isinstance(o, Decimal): return float(o)
+                  return super().default(o)
+          def resolve(raw):
+              if not raw: return None
+              if raw.startswith('NB-'): return raw
+              if raw.startswith('+'):
+                  for p in [raw, raw.replace('+549','+54'), raw.replace('+54','+549')]:
+                      r = cust_table.query(IndexName='phone-index', KeyConditionExpression=boto3.dynamodb.conditions.Key('phone').eq(p))
+                      if r.get('Items'): return r['Items'][0]['customerId']
+              return None
+          def handler(event, context):
+              try:
+                  body = json.loads(event.get('body', '{}'))
+                  cid = resolve(body.get('customerId'))
+                  if not cid: return {'statusCode': 404, 'body': json.dumps({'error': 'Customer not found'})}
+                  r = table.query(IndexName='customerId-index', KeyConditionExpression=boto3.dynamodb.conditions.Key('customerId').eq(cid))
+                  return {'statusCode': 200, 'body': json.dumps({'accounts': r.get('Items', [])}, cls=D), 'headers': {'Content-Type': 'application/json'}}
+              except Exception as e:
+                  return {'statusCode': 500, 'body': json.dumps({'error': str(e)})}
+
+  GetRecentTransactionsFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-getRecentTransactions'
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Timeout: 10
+      Environment:
+        Variables:
+          TRANSACTIONS_TABLE: !Ref TransactionsTable
+          CUSTOMERS_TABLE: !Ref CustomersTable
+      Code:
+        ZipFile: |
+          import json, os, boto3
+          from decimal import Decimal
+          dynamodb = boto3.resource('dynamodb')
+          table = dynamodb.Table(os.environ['TRANSACTIONS_TABLE'])
+          cust_table = dynamodb.Table(os.environ['CUSTOMERS_TABLE'])
+          class D(json.JSONEncoder):
+              def default(self, o):
+                  if isinstance(o, Decimal): return float(o)
+                  return super().default(o)
+          def resolve(raw):
+              if not raw: return None
+              if raw.startswith('NB-'): return raw
+              if raw.startswith('+'):
+                  for p in [raw, raw.replace('+549','+54'), raw.replace('+54','+549')]:
+                      r = cust_table.query(IndexName='phone-index', KeyConditionExpression=boto3.dynamodb.conditions.Key('phone').eq(p))
+                      if r.get('Items'): return r['Items'][0]['customerId']
+              return None
+          def handler(event, context):
+              try:
+                  body = json.loads(event.get('body', '{}'))
+                  cid = resolve(body.get('customerId'))
+                  if not cid: return {'statusCode': 404, 'body': json.dumps({'error': 'Customer not found'})}
+                  limit = min(body.get('limit', 10), 50)
+                  key_expr = boto3.dynamodb.conditions.Key('customerId').eq(cid)
+                  fd, td = body.get('fromDate'), body.get('toDate')
+                  if fd and td: key_expr = key_expr & boto3.dynamodb.conditions.Key('date').between(fd, td)
+                  elif fd: key_expr = key_expr & boto3.dynamodb.conditions.Key('date').gte(fd)
+                  elif td: key_expr = key_expr & boto3.dynamodb.conditions.Key('date').lte(td)
+                  r = table.query(IndexName='customerId-date-index', KeyConditionExpression=key_expr, ScanIndexForward=False, Limit=limit)
+                  txns = r.get('Items', [])
+                  aid = body.get('accountId')
+                  if aid: txns = [t for t in txns if t.get('accountId') == aid]
+                  return {'statusCode': 200, 'body': json.dumps({'transactions': txns}, cls=D), 'headers': {'Content-Type': 'application/json'}}
+              except Exception as e:
+                  return {'statusCode': 500, 'body': json.dumps({'error': str(e)})}
+
+  GetCardStatusFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-getCardStatus'
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Timeout: 10
+      Environment:
+        Variables:
+          CARDS_TABLE: !Ref CardsTable
+          CUSTOMERS_TABLE: !Ref CustomersTable
+      Code:
+        ZipFile: |
+          import json, os, boto3
+          from decimal import Decimal
+          dynamodb = boto3.resource('dynamodb')
+          table = dynamodb.Table(os.environ['CARDS_TABLE'])
+          cust_table = dynamodb.Table(os.environ['CUSTOMERS_TABLE'])
+          class D(json.JSONEncoder):
+              def default(self, o):
+                  if isinstance(o, Decimal): return float(o)
+                  return super().default(o)
+          def resolve(raw):
+              if not raw: return None
+              if raw.startswith('NB-'): return raw
+              if raw.startswith('+'):
+                  for p in [raw, raw.replace('+549','+54'), raw.replace('+54','+549')]:
+                      r = cust_table.query(IndexName='phone-index', KeyConditionExpression=boto3.dynamodb.conditions.Key('phone').eq(p))
+                      if r.get('Items'): return r['Items'][0]['customerId']
+              return None
+          def handler(event, context):
+              try:
+                  body = json.loads(event.get('body', '{}'))
+                  cid = resolve(body.get('customerId'))
+                  if not cid: return {'statusCode': 404, 'body': json.dumps({'error': 'Customer not found'})}
+                  r = table.query(IndexName='customerId-index', KeyConditionExpression=boto3.dynamodb.conditions.Key('customerId').eq(cid))
+                  if not r.get('Items'): return {'statusCode': 404, 'body': json.dumps({'error': 'No cards found'})}
+                  return {'statusCode': 200, 'body': json.dumps({'cards': r['Items']}, cls=D), 'headers': {'Content-Type': 'application/json'}}
+              except Exception as e:
+                  return {'statusCode': 500, 'body': json.dumps({'error': str(e)})}
+
+  BlockCardFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-blockCard'
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Timeout: 10
+      Environment:
+        Variables:
+          CARDS_TABLE: !Ref CardsTable
+          CUSTOMERS_TABLE: !Ref CustomersTable
+      Code:
+        ZipFile: |
+          import json, os, boto3
+          from datetime import datetime, timezone
+          dynamodb = boto3.resource('dynamodb')
+          table = dynamodb.Table(os.environ['CARDS_TABLE'])
+          cust_table = dynamodb.Table(os.environ['CUSTOMERS_TABLE'])
+          def resolve(raw):
+              if not raw: return None
+              if raw.startswith('NB-'): return raw
+              if raw.startswith('+'):
+                  for p in [raw, raw.replace('+549','+54'), raw.replace('+54','+549')]:
+                      r = cust_table.query(IndexName='phone-index', KeyConditionExpression=boto3.dynamodb.conditions.Key('phone').eq(p))
+                      if r.get('Items'): return r['Items'][0]['customerId']
+              return None
+          def handler(event, context):
+              try:
+                  body = json.loads(event.get('body', '{}'))
+                  cid = resolve(body.get('customerId'))
+                  card_id = body.get('cardId')
+                  reason = body.get('reason', 'customer_request')
+                  if not cid or not card_id: return {'statusCode': 400, 'body': json.dumps({'error': 'customerId and cardId required'})}
+                  card = table.get_item(Key={'cardId': card_id}).get('Item')
+                  if not card: return {'statusCode': 404, 'body': json.dumps({'error': 'Card not found'})}
+                  if card.get('customerId') != cid: return {'statusCode': 403, 'body': json.dumps({'error': 'Card does not belong to customer'})}
+                  if card.get('status') == 'blocked': return {'statusCode': 409, 'body': json.dumps({'error': 'Card already blocked'})}
+                  now = datetime.now(timezone.utc).isoformat()
+                  table.update_item(Key={'cardId': card_id}, UpdateExpression='SET #s = :s, blockedAt = :b, blockReason = :r', ExpressionAttributeNames={'#s': 'status'}, ExpressionAttributeValues={':s': 'blocked', ':b': now, ':r': reason})
+                  return {'statusCode': 200, 'body': json.dumps({'cardId': card_id, 'status': 'blocked', 'blockedAt': now, 'referenceNumber': f"BLK-{card_id[-4:]}-{now[:10].replace('-','')}"}), 'headers': {'Content-Type': 'application/json'}}
+              except Exception as e:
+                  return {'statusCode': 500, 'body': json.dumps({'error': str(e)})}
+
+  SimulateLoanFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-simulateLoan'
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Timeout: 10
+      Environment:
+        Variables:
+          LOAN_RATES_TABLE: !Ref LoanRatesTable
+      Code:
+        ZipFile: |
+          import json, os, boto3
+          from decimal import Decimal
+          dynamodb = boto3.resource('dynamodb')
+          table = dynamodb.Table(os.environ['LOAN_RATES_TABLE'])
+          class D(json.JSONEncoder):
+              def default(self, o):
+                  if isinstance(o, Decimal): return float(o)
+                  return super().default(o)
+          def handler(event, context):
+              try:
+                  body = json.loads(event.get('body', '{}'))
+                  amount = body.get('amount')
+                  term = body.get('termMonths')
+                  currency = body.get('currency', 'USD')
+                  if not amount or not term: return {'statusCode': 400, 'body': json.dumps({'error': 'amount and termMonths required'})}
+                  ri = table.get_item(Key={'termMonths': term}).get('Item')
+                  if not ri: return {'statusCode': 400, 'body': json.dumps({'error': 'Invalid term. Use 12, 24, 36, 48, or 60'})}
+                  ar = float(ri['annualRate']); mr = ar / 100 / 12; amount = float(amount)
+                  mp = amount * (mr * (1 + mr) ** term) / ((1 + mr) ** term - 1) if mr > 0 else amount / term
+                  tp = round(mp * term, 2); ti = round(tp - amount, 2)
+                  return {'statusCode': 200, 'body': json.dumps({'amount': amount, 'termMonths': term, 'annualRate': ar, 'monthlyPayment': round(mp, 2), 'totalPayment': tp, 'totalInterest': ti, 'currency': currency}, cls=D), 'headers': {'Content-Type': 'application/json'}}
+              except Exception as e:
+                  return {'statusCode': 500, 'body': json.dumps({'error': str(e)})}
+
+  GetExchangeRateFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-getExchangeRate'
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Timeout: 10
+      Environment:
+        Variables:
+          EXCHANGE_RATES_TABLE: !Ref ExchangeRatesTable
+      Code:
+        ZipFile: |
+          import json, os, boto3
+          from decimal import Decimal
+          dynamodb = boto3.resource('dynamodb')
+          table = dynamodb.Table(os.environ['EXCHANGE_RATES_TABLE'])
+          class D(json.JSONEncoder):
+              def default(self, o):
+                  if isinstance(o, Decimal): return float(o)
+                  return super().default(o)
+          def handler(event, context):
+              try:
+                  body = json.loads(event.get('body', '{}'))
+                  fc = body.get('fromCurrency', '').upper()
+                  tc = body.get('toCurrency', '').upper()
+                  amt = float(body.get('amount', 1))
+                  if not fc or not tc: return {'statusCode': 400, 'body': json.dumps({'error': 'fromCurrency and toCurrency required'})}
+                  ri = table.get_item(Key={'currencyPair': f"{fc}-{tc}"}).get('Item')
+                  if not ri: return {'statusCode': 400, 'body': json.dumps({'error': f'Rate not available for {fc}-{tc}'})}
+                  rate = float(ri['rate'])
+                  return {'statusCode': 200, 'body': json.dumps({'fromCurrency': fc, 'toCurrency': tc, 'rate': rate, 'convertedAmount': round(amt * rate, 2), 'lastUpdated': ri.get('lastUpdated', '')}, cls=D), 'headers': {'Content-Type': 'application/json'}}
+              except Exception as e:
+                  return {'statusCode': 500, 'body': json.dumps({'error': str(e)})}
+
+  # ============================================
+  # API Gateway with embedded OpenAPI spec
+  # (Same pattern as hotel workshop)
+  # ============================================
+  NubityBankApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: Nubity Bank API
+      Description: REST API for Nubity Bank self-service operations
+      Body:
+        openapi: '3.0.1'
+        info:
+          title: 'Nubity Bank API'
+          description: 'REST API for Nubity Bank self-service operations'
+          version: '1.0.0'
+        paths:
+          /accounts/balance:
+            post:
+              operationId: 'getAccountBalance'
+              summary: 'Get account balance'
+              description: 'Retrieve the current balance for a customer checking and savings accounts.'
+              security:
+                - api_key: []
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      type: 'object'
+                      required:
+                        - customerId
+                      properties:
+                        customerId:
+                          type: 'string'
+                          description: 'Unique customer identifier'
+              responses:
+                '200':
+                  description: 'Account balances retrieved successfully'
+                  content:
+                    application/json:
+                      schema:
+                        type: 'object'
+                        properties:
+                          accounts:
+                            type: 'array'
+                            items:
+                              type: 'object'
+                              properties:
+                                accountId:
+                                  type: 'string'
+                                accountType:
+                                  type: 'string'
+                                currency:
+                                  type: 'string'
+                                availableBalance:
+                                  type: 'number'
+                                totalBalance:
+                                  type: 'number'
+                '404':
+                  description: 'Customer not found'
+                '401':
+                  description: 'Unauthorized - API key required'
+              x-amazon-apigateway-integration:
+                type: 'aws_proxy'
+                httpMethod: 'POST'
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetAccountBalanceFunction.Arn}/invocations'
+          /transactions/recent:
+            post:
+              operationId: 'getRecentTransactions'
+              summary: 'Get recent transactions'
+              description: 'Retrieve recent transactions for a customer account with optional date filtering.'
+              security:
+                - api_key: []
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      type: 'object'
+                      required:
+                        - customerId
+                      properties:
+                        customerId:
+                          type: 'string'
+                          description: 'Unique customer identifier'
+                        accountId:
+                          type: 'string'
+                          description: 'Optional account ID filter'
+                        limit:
+                          type: 'integer'
+                          description: 'Number of transactions to return'
+                        fromDate:
+                          type: 'string'
+                          format: 'date'
+                          description: 'Start date filter YYYY-MM-DD'
+                        toDate:
+                          type: 'string'
+                          format: 'date'
+                          description: 'End date filter YYYY-MM-DD'
+              responses:
+                '200':
+                  description: 'Transactions retrieved successfully'
+                  content:
+                    application/json:
+                      schema:
+                        type: 'object'
+                        properties:
+                          transactions:
+                            type: 'array'
+                            items:
+                              type: 'object'
+                              properties:
+                                transactionId:
+                                  type: 'string'
+                                date:
+                                  type: 'string'
+                                description:
+                                  type: 'string'
+                                merchant:
+                                  type: 'string'
+                                amount:
+                                  type: 'number'
+                                currency:
+                                  type: 'string'
+                                type:
+                                  type: 'string'
+                                status:
+                                  type: 'string'
+                '404':
+                  description: 'Customer not found'
+                '401':
+                  description: 'Unauthorized'
+              x-amazon-apigateway-integration:
+                type: 'aws_proxy'
+                httpMethod: 'POST'
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetRecentTransactionsFunction.Arn}/invocations'
+          /cards/status:
+            post:
+              operationId: 'getCardStatus'
+              summary: 'Get card status'
+              description: 'Check the current status of a customer debit or credit cards.'
+              security:
+                - api_key: []
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      type: 'object'
+                      required:
+                        - customerId
+                      properties:
+                        customerId:
+                          type: 'string'
+                          description: 'Unique customer identifier'
+              responses:
+                '200':
+                  description: 'Card information retrieved'
+                  content:
+                    application/json:
+                      schema:
+                        type: 'object'
+                        properties:
+                          cards:
+                            type: 'array'
+                            items:
+                              type: 'object'
+                              properties:
+                                cardId:
+                                  type: 'string'
+                                lastFourDigits:
+                                  type: 'string'
+                                cardType:
+                                  type: 'string'
+                                brand:
+                                  type: 'string'
+                                status:
+                                  type: 'string'
+                                expirationDate:
+                                  type: 'string'
+                '404':
+                  description: 'Customer not found'
+                '401':
+                  description: 'Unauthorized'
+              x-amazon-apigateway-integration:
+                type: 'aws_proxy'
+                httpMethod: 'POST'
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetCardStatusFunction.Arn}/invocations'
+          /cards/block:
+            post:
+              operationId: 'blockCard'
+              summary: 'Block a card'
+              description: 'Temporarily block a debit or credit card for lost or stolen reports.'
+              security:
+                - api_key: []
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      type: 'object'
+                      required:
+                        - customerId
+                        - cardId
+                        - reason
+                      properties:
+                        customerId:
+                          type: 'string'
+                          description: 'Unique customer identifier'
+                        cardId:
+                          type: 'string'
+                          description: 'Card identifier to block'
+                        reason:
+                          type: 'string'
+                          description: 'Reason for blocking such as lost stolen suspicious_activity customer_request'
+              responses:
+                '200':
+                  description: 'Card blocked successfully'
+                  content:
+                    application/json:
+                      schema:
+                        type: 'object'
+                        properties:
+                          cardId:
+                            type: 'string'
+                          status:
+                            type: 'string'
+                          blockedAt:
+                            type: 'string'
+                          referenceNumber:
+                            type: 'string'
+                '404':
+                  description: 'Card not found'
+                '409':
+                  description: 'Card already blocked'
+                '401':
+                  description: 'Unauthorized'
+              x-amazon-apigateway-integration:
+                type: 'aws_proxy'
+                httpMethod: 'POST'
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${BlockCardFunction.Arn}/invocations'
+          /loans/simulate:
+            post:
+              operationId: 'simulateLoan'
+              summary: 'Simulate a loan'
+              description: 'Calculate estimated monthly payments for a personal loan.'
+              security:
+                - api_key: []
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      type: 'object'
+                      required:
+                        - amount
+                        - termMonths
+                      properties:
+                        amount:
+                          type: 'number'
+                          description: 'Loan amount requested'
+                        termMonths:
+                          type: 'integer'
+                          description: 'Loan term in months 12 24 36 48 or 60'
+                        currency:
+                          type: 'string'
+                          description: 'Currency code default USD'
+              responses:
+                '200':
+                  description: 'Loan simulation calculated'
+                  content:
+                    application/json:
+                      schema:
+                        type: 'object'
+                        properties:
+                          amount:
+                            type: 'number'
+                          termMonths:
+                            type: 'integer'
+                          annualRate:
+                            type: 'number'
+                          monthlyPayment:
+                            type: 'number'
+                          totalPayment:
+                            type: 'number'
+                          totalInterest:
+                            type: 'number'
+                          currency:
+                            type: 'string'
+                '400':
+                  description: 'Invalid parameters'
+                '401':
+                  description: 'Unauthorized'
+              x-amazon-apigateway-integration:
+                type: 'aws_proxy'
+                httpMethod: 'POST'
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${SimulateLoanFunction.Arn}/invocations'
+          /exchange/rates:
+            post:
+              operationId: 'getExchangeRate'
+              summary: 'Get exchange rates'
+              description: 'Get current exchange rates between currencies.'
+              security:
+                - api_key: []
+              requestBody:
+                required: true
+                content:
+                  application/json:
+                    schema:
+                      type: 'object'
+                      required:
+                        - fromCurrency
+                        - toCurrency
+                      properties:
+                        fromCurrency:
+                          type: 'string'
+                          description: 'Source currency code such as USD'
+                        toCurrency:
+                          type: 'string'
+                          description: 'Target currency code such as ARS'
+                        amount:
+                          type: 'number'
+                          description: 'Optional amount to convert default 1'
+              responses:
+                '200':
+                  description: 'Exchange rate retrieved'
+                  content:
+                    application/json:
+                      schema:
+                        type: 'object'
+                        properties:
+                          fromCurrency:
+                            type: 'string'
+                          toCurrency:
+                            type: 'string'
+                          rate:
+                            type: 'number'
+                          convertedAmount:
+                            type: 'number'
+                          lastUpdated:
+                            type: 'string'
+                '400':
+                  description: 'Invalid currency code'
+                '401':
+                  description: 'Unauthorized'
+              x-amazon-apigateway-integration:
+                type: 'aws_proxy'
+                httpMethod: 'POST'
+                uri: !Sub 'arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${GetExchangeRateFunction.Arn}/invocations'
+        components:
+          securitySchemes:
+            api_key:
+              type: 'apiKey'
+              name: 'X-API-Key'
+              in: 'header'
+        security:
+          - api_key: []
+
+  # ============================================
+  # Lambda Permissions for API Gateway
+  # ============================================
+  GetAccountBalancePerm:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref GetAccountBalanceFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${NubityBankApi}/*"
+
+  GetRecentTransactionsPerm:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref GetRecentTransactionsFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${NubityBankApi}/*"
+
+  GetCardStatusPerm:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref GetCardStatusFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${NubityBankApi}/*"
+
+  BlockCardPerm:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref BlockCardFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${NubityBankApi}/*"
+
+  SimulateLoanPerm:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SimulateLoanFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${NubityBankApi}/*"
+
+  GetExchangeRatePerm:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref GetExchangeRateFunction
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${NubityBankApi}/*"
+
+  # ============================================
+  # API Deployment & Stage
+  # ============================================
+  ApiDeployment:
+    Type: AWS::ApiGateway::Deployment
+    Properties:
+      RestApiId: !Ref NubityBankApi
+
+  ApiStage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: !Ref NubityBankApi
+      DeploymentId: !Ref ApiDeployment
+      StageName: prod
+
+  ApiKey:
+    Type: AWS::ApiGateway::ApiKey
+    DependsOn: ApiStage
+    Properties:
+      Name: NubityBankApiKey
+      Enabled: true
+      StageKeys:
+        - RestApiId: !Ref NubityBankApi
+          StageName: prod
+
+  UsagePlan:
+    Type: AWS::ApiGateway::UsagePlan
+    DependsOn: ApiStage
+    Properties:
+      UsagePlanName: NubityBankUsagePlan
+      ApiStages:
+        - ApiId: !Ref NubityBankApi
+          Stage: prod
+
+  UsagePlanKey:
+    Type: AWS::ApiGateway::UsagePlanKey
+    Properties:
+      KeyId: !Ref ApiKey
+      KeyType: API_KEY
+      UsagePlanId: !Ref UsagePlan
+
+  # ============================================
+  # Seed Data Lambda (Custom Resource)
+  # ============================================
+  SeedDataFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub '${AWS::StackName}-seedData'
+      Runtime: python3.12
+      Handler: index.handler
+      Role: !GetAtt SeedLambdaRole.Arn
+      Timeout: 120
+      MemorySize: 256
+      Environment:
+        Variables:
+          CUSTOMERS_TABLE: !Ref CustomersTable
+          ACCOUNTS_TABLE: !Ref AccountsTable
+          TRANSACTIONS_TABLE: !Ref TransactionsTable
+          CARDS_TABLE: !Ref CardsTable
+          EXCHANGE_RATES_TABLE: !Ref ExchangeRatesTable
+          LOAN_RATES_TABLE: !Ref LoanRatesTable
+          S3_BUCKET: !Ref SeedDataS3Bucket
+          S3_PREFIX: !Ref SeedDataS3Prefix
+      Code:
+        ZipFile: |
+          import json, os, boto3, urllib.request
+          from decimal import Decimal
+          s3c = boto3.client('s3')
+          dynamodb = boto3.resource('dynamodb')
+          def send_response(event, context, status, data={}):
+              body = json.dumps({'Status': status, 'Reason': str(data), 'PhysicalResourceId': context.log_stream_name, 'StackId': event['StackId'], 'RequestId': event['RequestId'], 'LogicalResourceId': event['LogicalResourceId'], 'Data': data})
+              req = urllib.request.Request(event['ResponseURL'], data=body.encode('utf-8'), headers={'Content-Type': ''}, method='PUT')
+              urllib.request.urlopen(req)
+          def load(bucket, key):
+              return json.loads(s3c.get_object(Bucket=bucket, Key=key)['Body'].read().decode('utf-8'), parse_float=Decimal)
+          def handler(event, context):
+              if event.get('RequestType') == 'Delete':
+                  send_response(event, context, 'SUCCESS')
+                  return
+              try:
+                  bucket = os.environ['S3_BUCKET']
+                  prefix = os.environ['S3_PREFIX']
+                  customers = load(bucket, f"{prefix}/customers.json")
+                  ct = dynamodb.Table(os.environ['CUSTOMERS_TABLE'])
+                  at = dynamodb.Table(os.environ['ACCOUNTS_TABLE'])
+                  tt = dynamodb.Table(os.environ['TRANSACTIONS_TABLE'])
+                  cdt = dynamodb.Table(os.environ['CARDS_TABLE'])
+                  for c in customers:
+                      cid = c['customerId']
+                      ct.put_item(Item={'customerId': cid, 'firstName': c['firstName'], 'lastName': c['lastName'], 'email': c['email'], 'phone': c['phone'], 'segment': c['segment']})
+                      for a in c.get('accounts', []): a['customerId'] = cid; at.put_item(Item=a)
+                      for card in c.get('cards', []): card['customerId'] = cid; cdt.put_item(Item=card)
+                      for t in c.get('transactions', []): t['customerId'] = cid; tt.put_item(Item=t)
+                  rates = load(bucket, f"{prefix}/exchange-rates.json")
+                  rt = dynamodb.Table(os.environ['EXCHANGE_RATES_TABLE'])
+                  for r in rates: r['currencyPair'] = f"{r['fromCurrency']}-{r['toCurrency']}"; rt.put_item(Item=r)
+                  lr = load(bucket, f"{prefix}/loan-rates.json")
+                  lt = dynamodb.Table(os.environ['LOAN_RATES_TABLE'])
+                  for l in lr: lt.put_item(Item=l)
+                  send_response(event, context, 'SUCCESS', {'Message': f'Seeded {len(customers)} customers'})
+              except Exception as e:
+                  print(f"Error: {e}")
+                  send_response(event, context, 'FAILED', {'Error': str(e)})
+
+  SeedDataTrigger:
+    Type: Custom::SeedData
+    DependsOn:
+      - CustomersTable
+      - AccountsTable
+      - TransactionsTable
+      - CardsTable
+      - ExchangeRatesTable
+      - LoanRatesTable
+    Properties:
+      ServiceToken: !GetAtt SeedDataFunction.Arn
+
+  # ============================================
+  # S3 Bucket for OpenAPI Spec (for AgentCore)
+  # ============================================
+  OpenApiBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    Properties:
+      BucketName: !Sub 'nubity-bank-openapi-${AWS::AccountId}'
+
+  # ============================================
+  # Outputs
+  # ============================================
+Outputs:
+  NubityBankApiUrl:
+    Description: Base URL for the Nubity Bank API
+    Value: !Sub "https://${NubityBankApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+
+  ApiKeyId:
+    Description: API Key ID (retrieve value from console or CLI)
+    Value: !Ref ApiKey
+
+  RestApiId:
+    Description: API Gateway REST API ID (use for AgentCore API Gateway target)
+    Value: !Ref NubityBankApi
+
+  OpenApiBucketName:
+    Description: S3 bucket for OpenAPI spec
+    Value: !Ref OpenApiBucket

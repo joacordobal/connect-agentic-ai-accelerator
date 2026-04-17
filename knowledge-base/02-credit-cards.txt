@@ -1,0 +1,9 @@
+Nubity Bank Credit Cards
+
+Nubity Bank offers three credit card tiers:
+
+Standard Card (Visa): No annual fee. Credit limit from 1,000 to 10,000 dollars. 1 percent cashback on all purchases. APR 18.9 percent.
+
+Premium Card (Visa or Mastercard): Annual fee of 95 dollars. Credit limit from 10,000 to 50,000 dollars. 2 percent cashback on dining and travel, 1 percent on everything else. APR 16.9 percent. Includes travel insurance and airport lounge access.
+
+VIP Card (Amex): Annual fee of 250 dollars. Credit limit from 50,000 to 250,000 dollars. 3 percent cashback on all purchases. APR 14.9 percent. Includes concierge service, travel insurance, airport lounge access, and priority customer support.

@@ -1,0 +1,11 @@
+Nubity Bank Account Closure
+
+How to Close an Account: Account closure must be done by calling customer service or visiting a branch. The AI agent cannot close accounts. All pending transactions must be settled before closure. Any remaining balance will be transferred to another Nubity Bank account or mailed as a check.
+
+Before Closing: Transfer or cancel any automatic payments linked to the account. Transfer any remaining balance. Download or save any statements needed for records. Return any debit or credit cards associated with the account.
+
+Fees: No fee for closing a checking or savings account. If a checking account is closed within 90 days of opening, an early closure fee of 25 dollars may apply.
+
+Credit Card Closure: Closing a credit card may impact the customer's credit score. Any outstanding balance must be paid in full before the card can be closed. Rewards points must be redeemed before closure as they will be forfeited.
+
+Reopening: Closed accounts cannot be reopened. Customers must apply for a new account. Previous account history is retained for 7 years for regulatory purposes.

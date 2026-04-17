@@ -1,0 +1,14 @@
+Nubity Bank Personal Loans
+
+Nubity Bank offers personal loans with the following terms:
+
+Loan amounts: From 1,000 to 100,000 dollars.
+Terms available: 12, 24, 36, 48, or 60 months.
+Interest rates vary by term: 12 months at 8.5 percent, 24 months at 9.2 percent, 36 months at 10 percent, 48 months at 10.8 percent, 60 months at 11.5 percent.
+No prepayment penalties. Customers can pay off their loan early without extra charges.
+Approval process takes 1 to 3 business days.
+Funds are deposited directly into the customer's Nubity Bank checking account.
+
+Requirements: Must be an existing Nubity Bank customer for at least 6 months. Minimum credit score of 650. Proof of income required. Debt-to-income ratio must be below 40 percent.
+
+To apply for a loan, customers can use the Nubity Bank mobile app, visit a branch, or call customer service. The AI agent can simulate loan payments but cannot submit loan applications.

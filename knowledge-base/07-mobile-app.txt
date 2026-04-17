@@ -1,0 +1,11 @@
+Nubity Bank Mobile App
+
+The Nubity Bank mobile app is available for iOS and Android devices.
+
+Features: Check account balances and transaction history. Transfer money between accounts. Pay bills and schedule recurring payments. Deposit checks using the phone camera. Block and unblock cards instantly. Set travel notifications. View and manage loan payments. Contact customer support via chat.
+
+Download: Available on the Apple App Store and Google Play Store. Search for "Nubity Bank" to find the official app.
+
+Login: Use your online banking username and password. Two-factor authentication is required for all logins. Biometric login (fingerprint or face recognition) can be enabled in settings.
+
+Troubleshooting: If the app is not working, try updating to the latest version. Clear the app cache if experiencing slow performance. For login issues, use the "Forgot Password" option or call customer service.

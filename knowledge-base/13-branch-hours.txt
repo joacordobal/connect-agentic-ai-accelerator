@@ -1,0 +1,15 @@
+Nubity Bank Branch Locations and Hours
+
+Nubity Bank has branches in the following cities:
+
+Buenos Aires (Headquarters): Av. Corrientes 1234, CABA. Monday to Friday 9 AM to 5 PM. Saturday 10 AM to 1 PM.
+
+Miami: 500 Brickell Ave, Suite 200. Monday to Friday 9 AM to 5 PM. Saturday 10 AM to 2 PM.
+
+New York: 350 Park Avenue, 10th Floor. Monday to Friday 8 AM to 6 PM. Closed on weekends.
+
+All branches are closed on federal holidays.
+
+ATM Network: Nubity Bank ATMs are available 24/7 at all branch locations. Additional ATMs at select partner locations. Use the mobile app to find the nearest ATM.
+
+Customer Service Hours: Phone support: Monday to Friday 8 AM to 8 PM EST. Saturday 9 AM to 3 PM EST. AI agent (Joaquin): Available 24/7 for account inquiries, card management, and general questions.

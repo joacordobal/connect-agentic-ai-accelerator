@@ -1,0 +1,9 @@
+Nubity Bank Wire Transfers
+
+Domestic Wire Transfers: Processing time is same business day if submitted before 3 PM EST. Fee: 25 dollars for outgoing transfers. Incoming domestic wires are free. Requires recipient bank name, routing number, and account number.
+
+International Wire Transfers: Processing time is 1 to 3 business days depending on destination. Fee: 45 dollars for outgoing transfers. Incoming international wires are free. Requires recipient bank SWIFT code, account number, and recipient full name and address. Some countries may have additional compliance requirements.
+
+Transfer Limits: Daily limit for online wire transfers: 50,000 dollars. For transfers above 50,000 dollars, customers must visit a branch or call customer service. Premium and VIP customers have a daily limit of 100,000 dollars.
+
+Important: Wire transfers cannot be reversed once processed. Customers should verify all recipient information before confirming. The AI agent cannot process wire transfers. Customers must use online banking, the mobile app, or visit a branch.

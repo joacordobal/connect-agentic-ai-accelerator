@@ -1,0 +1,7 @@
+Nubity Bank Account Types
+
+Nubity Bank offers two types of personal accounts:
+
+Checking Account: Designed for everyday transactions. No minimum balance required. Includes a free debit card. Unlimited transfers between Nubity Bank accounts. Monthly maintenance fee of five dollars, waived if direct deposit is set up.
+
+Savings Account: Designed for saving money and earning interest. Current annual interest rate is 2.5 percent. Interest is calculated daily and paid monthly. Maximum of 6 withdrawals per month. No monthly maintenance fee.

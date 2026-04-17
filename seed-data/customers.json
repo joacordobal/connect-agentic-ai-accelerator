@@ -1,0 +1,437 @@
+[
+  {
+    "customerId": "NB-001",
+    "firstName": "Carlos",
+    "lastName": "Martinez",
+    "email": "carlos.martinez@email.com",
+    "phone": "+5491155001234",
+    "segment": "Premium",
+    "accounts": [
+      {"accountId": "ACC-1001", "accountType": "checking", "currency": "USD", "availableBalance": 12450.75, "totalBalance": 12850.75},
+      {"accountId": "ACC-1002", "accountType": "savings", "currency": "USD", "availableBalance": 45200.00, "totalBalance": 45200.00}
+    ],
+    "cards": [
+      {"cardId": "CARD-2001", "lastFourDigits": "4532", "cardType": "credit", "brand": "Visa", "status": "active", "expirationDate": "09/27"},
+      {"cardId": "CARD-2002", "lastFourDigits": "8891", "cardType": "debit", "brand": "Mastercard", "status": "active", "expirationDate": "03/28"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-5001", "accountId": "ACC-1001", "date": "2026-03-25", "description": "Amazon Purchase", "merchant": "Amazon", "amount": -89.99, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-5002", "accountId": "ACC-1001", "date": "2026-03-24", "description": "Salary Deposit", "merchant": "Nubity Corp", "amount": 5500.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-5003", "accountId": "ACC-1001", "date": "2026-03-23", "description": "Starbucks Coffee", "merchant": "Starbucks", "amount": -6.50, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-5004", "accountId": "ACC-1001", "date": "2026-03-22", "description": "Netflix Subscription", "merchant": "Netflix", "amount": -15.99, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-5005", "accountId": "ACC-1001", "date": "2026-03-21", "description": "Gas Station", "merchant": "Shell", "amount": -45.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-5006", "accountId": "ACC-1002", "date": "2026-03-20", "description": "Interest Payment", "merchant": "Nubity Bank", "amount": 12.35, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-5007", "accountId": "ACC-1001", "date": "2026-03-19", "description": "Uber Ride", "merchant": "Uber", "amount": -22.50, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-5008", "accountId": "ACC-1001", "date": "2026-03-18", "description": "Grocery Store", "merchant": "Whole Foods", "amount": -134.20, "currency": "USD", "type": "debit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-002",
+    "firstName": "Maria",
+    "lastName": "Lopez",
+    "email": "maria.lopez@email.com",
+    "phone": "+5491167005678",
+    "segment": "Standard",
+    "accounts": [
+      {"accountId": "ACC-1003", "accountType": "checking", "currency": "USD", "availableBalance": 3200.50, "totalBalance": 3200.50}
+    ],
+    "cards": [
+      {"cardId": "CARD-2003", "lastFourDigits": "7721", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "12/27"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-6001", "accountId": "ACC-1003", "date": "2026-03-25", "description": "Pharmacy", "merchant": "CVS Pharmacy", "amount": -32.50, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-6002", "accountId": "ACC-1003", "date": "2026-03-24", "description": "Freelance Payment", "merchant": "Upwork", "amount": 1200.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-6003", "accountId": "ACC-1003", "date": "2026-03-23", "description": "Restaurant", "merchant": "Chipotle", "amount": -18.75, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-6004", "accountId": "ACC-1003", "date": "2026-03-22", "description": "Spotify", "merchant": "Spotify", "amount": -9.99, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-6005", "accountId": "ACC-1003", "date": "2026-03-20", "description": "Electric Bill", "merchant": "ConEdison", "amount": -85.00, "currency": "USD", "type": "debit", "status": "pending"}
+    ]
+  },
+  {
+    "customerId": "NB-003",
+    "firstName": "Joaquin",
+    "lastName": "Cordoba",
+    "email": "joaquin.cordoba@email.com",
+    "phone": "+5491143209876",
+    "segment": "Premium",
+    "accounts": [
+      {"accountId": "ACC-1004", "accountType": "checking", "currency": "USD", "availableBalance": 28750.00, "totalBalance": 29100.00},
+      {"accountId": "ACC-1005", "accountType": "savings", "currency": "USD", "availableBalance": 92000.00, "totalBalance": 92000.00}
+    ],
+    "cards": [
+      {"cardId": "CARD-2004", "lastFourDigits": "3318", "cardType": "credit", "brand": "Amex", "status": "active", "expirationDate": "06/28"},
+      {"cardId": "CARD-2005", "lastFourDigits": "5590", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "11/27"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-7001", "accountId": "ACC-1004", "date": "2026-03-25", "description": "Apple Store", "merchant": "Apple", "amount": -1299.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-7002", "accountId": "ACC-1004", "date": "2026-03-24", "description": "Salary Deposit", "merchant": "Tech Solutions SA", "amount": 8500.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-7003", "accountId": "ACC-1004", "date": "2026-03-22", "description": "Restaurant", "merchant": "Don Julio Steakhouse", "amount": -185.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-7004", "accountId": "ACC-1004", "date": "2026-03-20", "description": "Gym Membership", "merchant": "CrossFit BA", "amount": -75.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-7005", "accountId": "ACC-1005", "date": "2026-03-19", "description": "Transfer to Savings", "merchant": "Nubity Bank", "amount": 2000.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-7006", "accountId": "ACC-1004", "date": "2026-03-18", "description": "AWS Services", "merchant": "Amazon Web Services", "amount": -342.17, "currency": "USD", "type": "debit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-004",
+    "firstName": "Gustavo",
+    "lastName": "Olazabal",
+    "email": "gustavo.olazabal@email.com",
+    "phone": "+5491156781234",
+    "segment": "VIP",
+    "accounts": [
+      {"accountId": "ACC-1006", "accountType": "checking", "currency": "USD", "availableBalance": 67300.00, "totalBalance": 68500.00},
+      {"accountId": "ACC-1007", "accountType": "savings", "currency": "USD", "availableBalance": 250000.00, "totalBalance": 250000.00}
+    ],
+    "cards": [
+      {"cardId": "CARD-2006", "lastFourDigits": "9012", "cardType": "credit", "brand": "Visa", "status": "active", "expirationDate": "01/29"},
+      {"cardId": "CARD-2007", "lastFourDigits": "6643", "cardType": "credit", "brand": "Amex", "status": "active", "expirationDate": "08/28"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-8001", "accountId": "ACC-1006", "date": "2026-03-25", "description": "Investment Transfer", "merchant": "Nubity Investments", "amount": -15000.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-8002", "accountId": "ACC-1006", "date": "2026-03-23", "description": "Business Dinner", "merchant": "Nobu Miami", "amount": -520.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-8003", "accountId": "ACC-1006", "date": "2026-03-22", "description": "Consulting Fee", "merchant": "Olazabal Consulting", "amount": 12000.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-8004", "accountId": "ACC-1006", "date": "2026-03-20", "description": "First Class Flight", "merchant": "American Airlines", "amount": -3200.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-8005", "accountId": "ACC-1007", "date": "2026-03-18", "description": "Interest Payment", "merchant": "Nubity Bank", "amount": 875.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-005",
+    "firstName": "Claudio",
+    "lastName": "Jasso",
+    "email": "claudio.jasso@email.com",
+    "phone": "+5491178904321",
+    "segment": "Standard",
+    "accounts": [
+      {"accountId": "ACC-1008", "accountType": "checking", "currency": "USD", "availableBalance": 4890.25, "totalBalance": 4890.25}
+    ],
+    "cards": [
+      {"cardId": "CARD-2008", "lastFourDigits": "1147", "cardType": "debit", "brand": "Mastercard", "status": "active", "expirationDate": "05/27"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-9001", "accountId": "ACC-1008", "date": "2026-03-25", "description": "Supermarket", "merchant": "Carrefour", "amount": -156.80, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-9002", "accountId": "ACC-1008", "date": "2026-03-24", "description": "Salary", "merchant": "DataCorp", "amount": 4200.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-9003", "accountId": "ACC-1008", "date": "2026-03-22", "description": "Internet Bill", "merchant": "Fibertel", "amount": -55.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-9004", "accountId": "ACC-1008", "date": "2026-03-21", "description": "Bookstore", "merchant": "El Ateneo", "amount": -42.00, "currency": "USD", "type": "debit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-006",
+    "firstName": "Migue",
+    "lastName": "Ayala",
+    "email": "migue.ayala@email.com",
+    "phone": "+5491134567890",
+    "segment": "Premium",
+    "accounts": [
+      {"accountId": "ACC-1009", "accountType": "checking", "currency": "USD", "availableBalance": 15600.00, "totalBalance": 16200.00},
+      {"accountId": "ACC-1010", "accountType": "savings", "currency": "USD", "availableBalance": 38000.00, "totalBalance": 38000.00}
+    ],
+    "cards": [
+      {"cardId": "CARD-2009", "lastFourDigits": "2278", "cardType": "credit", "brand": "Visa", "status": "active", "expirationDate": "10/27"},
+      {"cardId": "CARD-2010", "lastFourDigits": "4456", "cardType": "debit", "brand": "Visa", "status": "blocked", "expirationDate": "02/28"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-10001", "accountId": "ACC-1009", "date": "2026-03-25", "description": "MercadoLibre Purchase", "merchant": "MercadoLibre", "amount": -320.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-10002", "accountId": "ACC-1009", "date": "2026-03-24", "description": "Freelance Income", "merchant": "Fiverr", "amount": 2800.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-10003", "accountId": "ACC-1009", "date": "2026-03-23", "description": "Suspicious ATM Withdrawal", "merchant": "ATM Downtown", "amount": -500.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-10004", "accountId": "ACC-1009", "date": "2026-03-21", "description": "PlayStation Store", "merchant": "Sony", "amount": -69.99, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-10005", "accountId": "ACC-1010", "date": "2026-03-20", "description": "Savings Transfer", "merchant": "Nubity Bank", "amount": 1500.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-007",
+    "firstName": "Sergio",
+    "lastName": "Motola",
+    "email": "sergio.motola@email.com",
+    "phone": "+5491145678901",
+    "segment": "VIP",
+    "accounts": [
+      {"accountId": "ACC-1011", "accountType": "checking", "currency": "USD", "availableBalance": 89500.00, "totalBalance": 91000.00},
+      {"accountId": "ACC-1012", "accountType": "savings", "currency": "USD", "availableBalance": 175000.00, "totalBalance": 175000.00}
+    ],
+    "cards": [
+      {"cardId": "CARD-2011", "lastFourDigits": "8834", "cardType": "credit", "brand": "Amex", "status": "active", "expirationDate": "04/29"},
+      {"cardId": "CARD-2012", "lastFourDigits": "1199", "cardType": "debit", "brand": "Mastercard", "status": "active", "expirationDate": "07/28"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-11001", "accountId": "ACC-1011", "date": "2026-03-25", "description": "Hotel Booking", "merchant": "Four Seasons", "amount": -2800.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-11002", "accountId": "ACC-1011", "date": "2026-03-24", "description": "Wire Transfer Received", "merchant": "Motola Enterprises", "amount": 25000.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-11003", "accountId": "ACC-1011", "date": "2026-03-22", "description": "Wine Club", "merchant": "Catena Zapata", "amount": -450.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-11004", "accountId": "ACC-1011", "date": "2026-03-20", "description": "Private Car Service", "merchant": "Remis Premium", "amount": -180.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-11005", "accountId": "ACC-1012", "date": "2026-03-19", "description": "Fixed Term Deposit", "merchant": "Nubity Bank", "amount": -50000.00, "currency": "USD", "type": "debit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-008",
+    "firstName": "Bianca",
+    "lastName": "Grullon",
+    "email": "bianca.grullon@email.com",
+    "phone": "+5491198765432",
+    "segment": "Premium",
+    "accounts": [
+      {"accountId": "ACC-1013", "accountType": "checking", "currency": "USD", "availableBalance": 22100.00, "totalBalance": 22100.00},
+      {"accountId": "ACC-1014", "accountType": "savings", "currency": "USD", "availableBalance": 55000.00, "totalBalance": 55000.00}
+    ],
+    "cards": [
+      {"cardId": "CARD-2013", "lastFourDigits": "6677", "cardType": "credit", "brand": "Visa", "status": "active", "expirationDate": "11/27"},
+      {"cardId": "CARD-2014", "lastFourDigits": "3344", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "09/28"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-12001", "accountId": "ACC-1013", "date": "2026-03-25", "description": "Zara Purchase", "merchant": "Zara", "amount": -245.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-12002", "accountId": "ACC-1013", "date": "2026-03-24", "description": "Salary", "merchant": "Marketing Agency BA", "amount": 6800.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-12003", "accountId": "ACC-1013", "date": "2026-03-23", "description": "Sephora", "merchant": "Sephora", "amount": -89.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-12004", "accountId": "ACC-1013", "date": "2026-03-21", "description": "Yoga Studio", "merchant": "Urban Yoga", "amount": -120.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-12005", "accountId": "ACC-1014", "date": "2026-03-20", "description": "Transfer to Savings", "merchant": "Nubity Bank", "amount": 3000.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-009",
+    "firstName": "Marisol",
+    "lastName": "Sanchez",
+    "email": "marisol.sanchez@email.com",
+    "phone": "+5491123456789",
+    "segment": "Standard",
+    "accounts": [
+      {"accountId": "ACC-1015", "accountType": "checking", "currency": "USD", "availableBalance": 2750.00, "totalBalance": 2750.00}
+    ],
+    "cards": [
+      {"cardId": "CARD-2015", "lastFourDigits": "9988", "cardType": "debit", "brand": "Mastercard", "status": "expired", "expirationDate": "01/26"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-13001", "accountId": "ACC-1015", "date": "2026-03-25", "description": "Bus Pass", "merchant": "SUBE", "amount": -25.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-13002", "accountId": "ACC-1015", "date": "2026-03-24", "description": "Part-time Salary", "merchant": "Cafe Tortoni", "amount": 1800.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-13003", "accountId": "ACC-1015", "date": "2026-03-22", "description": "Phone Bill", "merchant": "Personal", "amount": -35.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-13004", "accountId": "ACC-1015", "date": "2026-03-20", "description": "Grocery", "merchant": "Dia", "amount": -67.50, "currency": "USD", "type": "debit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-010",
+    "firstName": "Alsides",
+    "lastName": "Fernandez",
+    "email": "alsides.fernandez@email.com",
+    "phone": "+5491187654321",
+    "segment": "Premium",
+    "accounts": [
+      {"accountId": "ACC-1016", "accountType": "checking", "currency": "USD", "availableBalance": 18900.00, "totalBalance": 19500.00},
+      {"accountId": "ACC-1017", "accountType": "savings", "currency": "USD", "availableBalance": 72000.00, "totalBalance": 72000.00}
+    ],
+    "cards": [
+      {"cardId": "CARD-2016", "lastFourDigits": "5521", "cardType": "credit", "brand": "Mastercard", "status": "active", "expirationDate": "03/28"},
+      {"cardId": "CARD-2017", "lastFourDigits": "7788", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "12/27"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-14001", "accountId": "ACC-1016", "date": "2026-03-25", "description": "Hardware Store", "merchant": "Easy", "amount": -340.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-14002", "accountId": "ACC-1016", "date": "2026-03-24", "description": "Salary", "merchant": "Construction SA", "amount": 7200.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-14003", "accountId": "ACC-1016", "date": "2026-03-22", "description": "Car Insurance", "merchant": "La Caja Seguros", "amount": -210.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-14004", "accountId": "ACC-1017", "date": "2026-03-20", "description": "Interest", "merchant": "Nubity Bank", "amount": 45.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-011",
+    "firstName": "Belinda",
+    "lastName": "Martinez",
+    "email": "belinda.martinez@email.com",
+    "phone": "+5491176543210",
+    "segment": "Standard",
+    "accounts": [
+      {"accountId": "ACC-1018", "accountType": "checking", "currency": "USD", "availableBalance": 5430.00, "totalBalance": 5430.00}
+    ],
+    "cards": [
+      {"cardId": "CARD-2018", "lastFourDigits": "2233", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "06/28"},
+      {"cardId": "CARD-2019", "lastFourDigits": "4455", "cardType": "credit", "brand": "Mastercard", "status": "blocked", "expirationDate": "10/27"}
+    ],
+    "transactions": [
+      {"transactionId": "TXN-15001", "accountId": "ACC-1018", "date": "2026-03-25", "description": "Online Course", "merchant": "Udemy", "amount": -49.99, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-15002", "accountId": "ACC-1018", "date": "2026-03-24", "description": "Salary", "merchant": "Design Studio", "amount": 3800.00, "currency": "USD", "type": "credit", "status": "completed"},
+      {"transactionId": "TXN-15003", "accountId": "ACC-1018", "date": "2026-03-23", "description": "Pet Store", "merchant": "Puppis", "amount": -78.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-15004", "accountId": "ACC-1018", "date": "2026-03-21", "description": "Suspicious Online Purchase", "merchant": "Unknown Merchant", "amount": -999.00, "currency": "USD", "type": "debit", "status": "pending"}
+    ]
+  },
+  {
+    "customerId": "NB-012", "firstName": "Lucia", "lastName": "Ramirez", "email": "lucia.ramirez@email.com", "phone": "+5491130001001", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1019", "accountType": "checking", "currency": "USD", "availableBalance": 6100.00, "totalBalance": 6100.00}],
+    "cards": [{"cardId": "CARD-2020", "lastFourDigits": "1122", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "04/28"}],
+    "transactions": [
+      {"transactionId": "TXN-16001", "accountId": "ACC-1019", "date": "2026-03-25", "description": "Supermarket", "merchant": "Jumbo", "amount": -112.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-16002", "accountId": "ACC-1019", "date": "2026-03-23", "description": "Salary", "merchant": "Hospital Italiano", "amount": 4500.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-013", "firstName": "Fernando", "lastName": "Vega", "email": "fernando.vega@email.com", "phone": "+5491130001002", "segment": "Premium",
+    "accounts": [{"accountId": "ACC-1020", "accountType": "checking", "currency": "USD", "availableBalance": 31200.00, "totalBalance": 31200.00}, {"accountId": "ACC-1021", "accountType": "savings", "currency": "USD", "availableBalance": 60000.00, "totalBalance": 60000.00}],
+    "cards": [{"cardId": "CARD-2021", "lastFourDigits": "3399", "cardType": "credit", "brand": "Amex", "status": "active", "expirationDate": "08/28"}],
+    "transactions": [
+      {"transactionId": "TXN-17001", "accountId": "ACC-1020", "date": "2026-03-24", "description": "Flight Tickets", "merchant": "Aerolineas Argentinas", "amount": -890.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-17002", "accountId": "ACC-1020", "date": "2026-03-22", "description": "Consulting Income", "merchant": "Vega & Asociados", "amount": 9500.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-014", "firstName": "Valentina", "lastName": "Torres", "email": "valentina.torres@email.com", "phone": "+5491130001003", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1022", "accountType": "checking", "currency": "USD", "availableBalance": 1890.50, "totalBalance": 1890.50}],
+    "cards": [{"cardId": "CARD-2022", "lastFourDigits": "5566", "cardType": "debit", "brand": "Mastercard", "status": "active", "expirationDate": "01/28"}],
+    "transactions": [
+      {"transactionId": "TXN-18001", "accountId": "ACC-1022", "date": "2026-03-25", "description": "Rent Payment", "merchant": "Inmobiliaria Sur", "amount": -850.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-18002", "accountId": "ACC-1022", "date": "2026-03-24", "description": "Salary", "merchant": "Globant", "amount": 3200.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-015", "firstName": "Diego", "lastName": "Morales", "email": "diego.morales@email.com", "phone": "+5491130001004", "segment": "Premium",
+    "accounts": [{"accountId": "ACC-1023", "accountType": "checking", "currency": "USD", "availableBalance": 14300.00, "totalBalance": 14800.00}],
+    "cards": [{"cardId": "CARD-2023", "lastFourDigits": "7744", "cardType": "credit", "brand": "Visa", "status": "active", "expirationDate": "12/27"}],
+    "transactions": [
+      {"transactionId": "TXN-19001", "accountId": "ACC-1023", "date": "2026-03-24", "description": "Electronics", "merchant": "Fravega", "amount": -650.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-19002", "accountId": "ACC-1023", "date": "2026-03-22", "description": "Salary", "merchant": "MercadoLibre", "amount": 7800.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-016", "firstName": "Camila", "lastName": "Herrera", "email": "camila.herrera@email.com", "phone": "+5491130001005", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1024", "accountType": "checking", "currency": "USD", "availableBalance": 3450.00, "totalBalance": 3450.00}],
+    "cards": [{"cardId": "CARD-2024", "lastFourDigits": "8811", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "09/27"}],
+    "transactions": [
+      {"transactionId": "TXN-20001", "accountId": "ACC-1024", "date": "2026-03-25", "description": "Clothing", "merchant": "H&M", "amount": -95.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-20002", "accountId": "ACC-1024", "date": "2026-03-23", "description": "Salary", "merchant": "Accenture", "amount": 3900.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-017", "firstName": "Matias", "lastName": "Ruiz", "email": "matias.ruiz@email.com", "phone": "+5491130001006", "segment": "VIP",
+    "accounts": [{"accountId": "ACC-1025", "accountType": "checking", "currency": "USD", "availableBalance": 105000.00, "totalBalance": 108000.00}, {"accountId": "ACC-1026", "accountType": "savings", "currency": "USD", "availableBalance": 320000.00, "totalBalance": 320000.00}],
+    "cards": [{"cardId": "CARD-2025", "lastFourDigits": "9900", "cardType": "credit", "brand": "Amex", "status": "active", "expirationDate": "02/29"}],
+    "transactions": [
+      {"transactionId": "TXN-21001", "accountId": "ACC-1025", "date": "2026-03-25", "description": "Luxury Watch", "merchant": "Rolex Boutique", "amount": -12500.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-21002", "accountId": "ACC-1025", "date": "2026-03-23", "description": "Dividend Income", "merchant": "Nubity Investments", "amount": 8500.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-018", "firstName": "Sofia", "lastName": "Mendez", "email": "sofia.mendez@email.com", "phone": "+5491130001007", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1027", "accountType": "checking", "currency": "USD", "availableBalance": 2100.00, "totalBalance": 2100.00}],
+    "cards": [{"cardId": "CARD-2026", "lastFourDigits": "6655", "cardType": "debit", "brand": "Mastercard", "status": "active", "expirationDate": "07/28"}],
+    "transactions": [
+      {"transactionId": "TXN-22001", "accountId": "ACC-1027", "date": "2026-03-24", "description": "University Tuition", "merchant": "UBA", "amount": -450.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-22002", "accountId": "ACC-1027", "date": "2026-03-22", "description": "Scholarship", "merchant": "Ministry of Education", "amount": 1500.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-019", "firstName": "Pablo", "lastName": "Gutierrez", "email": "pablo.gutierrez@email.com", "phone": "+5491130001008", "segment": "Premium",
+    "accounts": [{"accountId": "ACC-1028", "accountType": "checking", "currency": "USD", "availableBalance": 19800.00, "totalBalance": 20300.00}],
+    "cards": [{"cardId": "CARD-2027", "lastFourDigits": "4488", "cardType": "credit", "brand": "Visa", "status": "active", "expirationDate": "05/28"}],
+    "transactions": [
+      {"transactionId": "TXN-23001", "accountId": "ACC-1028", "date": "2026-03-25", "description": "Car Payment", "merchant": "Toyota Financial", "amount": -580.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-23002", "accountId": "ACC-1028", "date": "2026-03-23", "description": "Salary", "merchant": "Deloitte", "amount": 8200.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-020", "firstName": "Ana", "lastName": "Castro", "email": "ana.castro@email.com", "phone": "+5491130001009", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1029", "accountType": "checking", "currency": "USD", "availableBalance": 4200.00, "totalBalance": 4200.00}],
+    "cards": [{"cardId": "CARD-2028", "lastFourDigits": "3377", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "11/27"}],
+    "transactions": [
+      {"transactionId": "TXN-24001", "accountId": "ACC-1029", "date": "2026-03-24", "description": "Dentist", "merchant": "Dental Care BA", "amount": -200.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-24002", "accountId": "ACC-1029", "date": "2026-03-22", "description": "Salary", "merchant": "KPMG", "amount": 4800.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-021", "firstName": "Roberto", "lastName": "Diaz", "email": "roberto.diaz@email.com", "phone": "+5491130001010", "segment": "Premium",
+    "accounts": [{"accountId": "ACC-1030", "accountType": "checking", "currency": "USD", "availableBalance": 25600.00, "totalBalance": 26100.00}, {"accountId": "ACC-1031", "accountType": "savings", "currency": "USD", "availableBalance": 48000.00, "totalBalance": 48000.00}],
+    "cards": [{"cardId": "CARD-2029", "lastFourDigits": "2211", "cardType": "credit", "brand": "Mastercard", "status": "active", "expirationDate": "06/28"}],
+    "transactions": [
+      {"transactionId": "TXN-25001", "accountId": "ACC-1030", "date": "2026-03-25", "description": "Golf Club", "merchant": "Jockey Club", "amount": -350.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-25002", "accountId": "ACC-1030", "date": "2026-03-23", "description": "Salary", "merchant": "PwC Argentina", "amount": 9200.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-022", "firstName": "Elena", "lastName": "Navarro", "email": "elena.navarro@email.com", "phone": "+5491130001011", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1032", "accountType": "checking", "currency": "USD", "availableBalance": 3800.00, "totalBalance": 3800.00}],
+    "cards": [{"cardId": "CARD-2030", "lastFourDigits": "9944", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "03/28"}],
+    "transactions": [
+      {"transactionId": "TXN-26001", "accountId": "ACC-1032", "date": "2026-03-24", "description": "Bookstore", "merchant": "Cuspide", "amount": -35.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-26002", "accountId": "ACC-1032", "date": "2026-03-22", "description": "Salary", "merchant": "Editorial Planeta", "amount": 3600.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-023", "firstName": "Andres", "lastName": "Sosa", "email": "andres.sosa@email.com", "phone": "+5491130001012", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1033", "accountType": "checking", "currency": "USD", "availableBalance": 5670.00, "totalBalance": 5670.00}],
+    "cards": [{"cardId": "CARD-2031", "lastFourDigits": "1155", "cardType": "debit", "brand": "Mastercard", "status": "active", "expirationDate": "10/27"}],
+    "transactions": [
+      {"transactionId": "TXN-27001", "accountId": "ACC-1033", "date": "2026-03-25", "description": "Taxi", "merchant": "Cabify", "amount": -15.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-27002", "accountId": "ACC-1033", "date": "2026-03-23", "description": "Salary", "merchant": "YPF", "amount": 5200.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-024", "firstName": "Carolina", "lastName": "Paz", "email": "carolina.paz@email.com", "phone": "+5491130001013", "segment": "Premium",
+    "accounts": [{"accountId": "ACC-1034", "accountType": "checking", "currency": "USD", "availableBalance": 17500.00, "totalBalance": 18000.00}],
+    "cards": [{"cardId": "CARD-2032", "lastFourDigits": "7766", "cardType": "credit", "brand": "Visa", "status": "active", "expirationDate": "08/28"}],
+    "transactions": [
+      {"transactionId": "TXN-28001", "accountId": "ACC-1034", "date": "2026-03-24", "description": "Spa Treatment", "merchant": "Faena Spa", "amount": -280.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-28002", "accountId": "ACC-1034", "date": "2026-03-22", "description": "Salary", "merchant": "Google Argentina", "amount": 11000.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-025", "firstName": "Martin", "lastName": "Rios", "email": "martin.rios@email.com", "phone": "+5491130001014", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1035", "accountType": "checking", "currency": "USD", "availableBalance": 2900.00, "totalBalance": 2900.00}],
+    "cards": [{"cardId": "CARD-2033", "lastFourDigits": "5533", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "02/28"}],
+    "transactions": [
+      {"transactionId": "TXN-29001", "accountId": "ACC-1035", "date": "2026-03-25", "description": "Food Delivery", "merchant": "Rappi", "amount": -28.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-29002", "accountId": "ACC-1035", "date": "2026-03-23", "description": "Salary", "merchant": "Techint", "amount": 3500.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-026", "firstName": "Daniela", "lastName": "Flores", "email": "daniela.flores@email.com", "phone": "+5491130001015", "segment": "Premium",
+    "accounts": [{"accountId": "ACC-1036", "accountType": "checking", "currency": "USD", "availableBalance": 21000.00, "totalBalance": 21500.00}, {"accountId": "ACC-1037", "accountType": "savings", "currency": "USD", "availableBalance": 40000.00, "totalBalance": 40000.00}],
+    "cards": [{"cardId": "CARD-2034", "lastFourDigits": "8822", "cardType": "credit", "brand": "Amex", "status": "active", "expirationDate": "11/28"}],
+    "transactions": [
+      {"transactionId": "TXN-30001", "accountId": "ACC-1036", "date": "2026-03-24", "description": "Art Gallery", "merchant": "MALBA", "amount": -150.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-30002", "accountId": "ACC-1036", "date": "2026-03-22", "description": "Salary", "merchant": "JP Morgan BA", "amount": 10500.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-027", "firstName": "Nicolas", "lastName": "Vargas", "email": "nicolas.vargas@email.com", "phone": "+5491130001016", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1038", "accountType": "checking", "currency": "USD", "availableBalance": 4100.00, "totalBalance": 4100.00}],
+    "cards": [{"cardId": "CARD-2035", "lastFourDigits": "6699", "cardType": "debit", "brand": "Mastercard", "status": "active", "expirationDate": "04/28"}],
+    "transactions": [
+      {"transactionId": "TXN-31001", "accountId": "ACC-1038", "date": "2026-03-25", "description": "Gaming", "merchant": "Steam", "amount": -59.99, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-31002", "accountId": "ACC-1038", "date": "2026-03-23", "description": "Salary", "merchant": "Despegar", "amount": 4300.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-028", "firstName": "Julieta", "lastName": "Romero", "email": "julieta.romero@email.com", "phone": "+5491130001017", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1039", "accountType": "checking", "currency": "USD", "availableBalance": 3300.00, "totalBalance": 3300.00}],
+    "cards": [{"cardId": "CARD-2036", "lastFourDigits": "4477", "cardType": "debit", "brand": "Visa", "status": "active", "expirationDate": "01/28"}],
+    "transactions": [
+      {"transactionId": "TXN-32001", "accountId": "ACC-1039", "date": "2026-03-24", "description": "Veterinary", "merchant": "Pet Vet Clinic", "amount": -120.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-32002", "accountId": "ACC-1039", "date": "2026-03-22", "description": "Salary", "merchant": "Banco Galicia", "amount": 3800.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-029", "firstName": "Tomas", "lastName": "Aguirre", "email": "tomas.aguirre@email.com", "phone": "+5491130001018", "segment": "Premium",
+    "accounts": [{"accountId": "ACC-1040", "accountType": "checking", "currency": "USD", "availableBalance": 16700.00, "totalBalance": 17200.00}],
+    "cards": [{"cardId": "CARD-2037", "lastFourDigits": "3366", "cardType": "credit", "brand": "Visa", "status": "active", "expirationDate": "09/28"}],
+    "transactions": [
+      {"transactionId": "TXN-33001", "accountId": "ACC-1040", "date": "2026-03-25", "description": "Coworking Space", "merchant": "WeWork", "amount": -250.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-33002", "accountId": "ACC-1040", "date": "2026-03-23", "description": "Salary", "merchant": "Microsoft Argentina", "amount": 9800.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-030", "firstName": "Isabella", "lastName": "Medina", "email": "isabella.medina@email.com", "phone": "+5491130001019", "segment": "VIP",
+    "accounts": [{"accountId": "ACC-1041", "accountType": "checking", "currency": "USD", "availableBalance": 78000.00, "totalBalance": 80000.00}, {"accountId": "ACC-1042", "accountType": "savings", "currency": "USD", "availableBalance": 200000.00, "totalBalance": 200000.00}],
+    "cards": [{"cardId": "CARD-2038", "lastFourDigits": "1188", "cardType": "credit", "brand": "Amex", "status": "active", "expirationDate": "03/29"}],
+    "transactions": [
+      {"transactionId": "TXN-34001", "accountId": "ACC-1041", "date": "2026-03-24", "description": "Jewelry", "merchant": "Tiffany & Co", "amount": -4500.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-34002", "accountId": "ACC-1041", "date": "2026-03-22", "description": "Real Estate Income", "merchant": "Medina Properties", "amount": 15000.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-031", "firstName": "Gabriel", "lastName": "Peralta", "email": "gabriel.peralta@email.com", "phone": "+5491130001020", "segment": "Standard",
+    "accounts": [{"accountId": "ACC-1043", "accountType": "checking", "currency": "USD", "availableBalance": 2650.00, "totalBalance": 2650.00}],
+    "cards": [{"cardId": "CARD-2039", "lastFourDigits": "5544", "cardType": "debit", "brand": "Mastercard", "status": "active", "expirationDate": "06/27"}],
+    "transactions": [
+      {"transactionId": "TXN-35001", "accountId": "ACC-1043", "date": "2026-03-25", "description": "Music Streaming", "merchant": "YouTube Premium", "amount": -11.99, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-35002", "accountId": "ACC-1043", "date": "2026-03-23", "description": "Salary", "merchant": "Telecom Argentina", "amount": 3100.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  },
+  {
+    "customerId": "NB-032", "firstName": "Florencia", "lastName": "Luna", "email": "florencia.luna@email.com", "phone": "+5491130001021", "segment": "Premium",
+    "accounts": [{"accountId": "ACC-1044", "accountType": "checking", "currency": "USD", "availableBalance": 13500.00, "totalBalance": 14000.00}, {"accountId": "ACC-1045", "accountType": "savings", "currency": "USD", "availableBalance": 35000.00, "totalBalance": 35000.00}],
+    "cards": [{"cardId": "CARD-2040", "lastFourDigits": "2299", "cardType": "credit", "brand": "Visa", "status": "active", "expirationDate": "12/28"}],
+    "transactions": [
+      {"transactionId": "TXN-36001", "accountId": "ACC-1044", "date": "2026-03-24", "description": "Theater Tickets", "merchant": "Teatro Colon", "amount": -180.00, "currency": "USD", "type": "debit", "status": "completed"},
+      {"transactionId": "TXN-36002", "accountId": "ACC-1044", "date": "2026-03-22", "description": "Salary", "merchant": "SAP Argentina", "amount": 8700.00, "currency": "USD", "type": "credit", "status": "completed"}
+    ]
+  }
+]

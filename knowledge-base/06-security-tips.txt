@@ -1,0 +1,11 @@
+Nubity Bank Security Tips for Customers
+
+Password Security: Use a strong password with at least 12 characters including uppercase, lowercase, numbers, and symbols. Never share your password with anyone. Change your password every 90 days.
+
+Card Security: Never share your PIN or card number over email or text. Nubity Bank will never ask for your full card number by phone. If you receive a suspicious call claiming to be from Nubity Bank, hang up and call our official number.
+
+Fraud Alerts: Nubity Bank monitors all transactions for suspicious activity. If unusual activity is detected, the bank may temporarily block the card and send an alert via SMS and email. Customers should respond to fraud alerts promptly.
+
+Two-Factor Authentication: All online banking and mobile app logins require two-factor authentication. Customers can choose SMS codes or authenticator app. We recommend using an authenticator app for better security.
+
+Reporting Fraud: If customers suspect unauthorized transactions, they should immediately block their card through the app or by calling customer service. Fraud claims must be filed within 60 days of the transaction. Nubity Bank will investigate and typically resolve claims within 10 business days.

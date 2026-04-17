@@ -1,0 +1,9 @@
+Nubity Bank Customer Segments
+
+Standard: Default segment for all new customers. Access to checking and savings accounts. Standard debit card included. Standard customer support during business hours.
+
+Premium: For customers with combined balances above 25,000 dollars or monthly direct deposits above 5,000 dollars. Benefits include: waived ATM fees worldwide, free wire transfers (2 per month), priority customer support, Premium credit card eligibility, and a dedicated relationship manager.
+
+VIP: For customers with combined balances above 100,000 dollars or by invitation. Benefits include: all Premium benefits plus free international wire transfers, VIP credit card eligibility, concierge service, exclusive investment opportunities, priority loan processing, and 24/7 dedicated support line.
+
+Upgrading: Customers are automatically upgraded when they meet the balance or deposit requirements. Upgrades are reviewed monthly. Customers can also request a review by contacting customer service. Downgrades occur if requirements are not met for 3 consecutive months.

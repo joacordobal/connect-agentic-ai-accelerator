@@ -1,0 +1,9 @@
+Nubity Bank Transaction Dispute Process
+
+When to Dispute: Customers should file a dispute if they see an unauthorized transaction, were charged the wrong amount, were charged for a product or service not received, or were charged after canceling a subscription.
+
+How to File a Dispute: Through the mobile app by selecting the transaction and tapping "Dispute". By calling customer service. By visiting a branch. Disputes must be filed within 60 days of the transaction date.
+
+What Happens After Filing: Nubity Bank will issue a provisional credit within 1 to 2 business days for the disputed amount. An investigation is opened and typically completed within 10 business days. For complex cases, the investigation may take up to 45 days. The customer will be notified of the outcome by email and in the mobile app.
+
+Important: The AI agent cannot file disputes. Customers should use the mobile app or call customer service to initiate a dispute. The AI agent can explain the dispute process and provide guidance on what information is needed.

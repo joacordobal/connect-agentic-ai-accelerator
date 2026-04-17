@@ -1,0 +1,10 @@
+[
+  {"fromCurrency": "USD", "toCurrency": "ARS", "rate": 1065.50, "lastUpdated": "2026-03-25T14:00:00Z"},
+  {"fromCurrency": "ARS", "toCurrency": "USD", "rate": 0.00094, "lastUpdated": "2026-03-25T14:00:00Z"},
+  {"fromCurrency": "USD", "toCurrency": "EUR", "rate": 0.92, "lastUpdated": "2026-03-25T14:00:00Z"},
+  {"fromCurrency": "EUR", "toCurrency": "USD", "rate": 1.087, "lastUpdated": "2026-03-25T14:00:00Z"},
+  {"fromCurrency": "USD", "toCurrency": "BRL", "rate": 5.78, "lastUpdated": "2026-03-25T14:00:00Z"},
+  {"fromCurrency": "BRL", "toCurrency": "USD", "rate": 0.173, "lastUpdated": "2026-03-25T14:00:00Z"},
+  {"fromCurrency": "USD", "toCurrency": "GBP", "rate": 0.79, "lastUpdated": "2026-03-25T14:00:00Z"},
+  {"fromCurrency": "GBP", "toCurrency": "USD", "rate": 1.266, "lastUpdated": "2026-03-25T14:00:00Z"}
+]
